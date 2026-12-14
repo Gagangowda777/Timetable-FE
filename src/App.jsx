@@ -6,6 +6,7 @@ import LoginPage from './components/LoginPage.jsx'
 import SuperAdminDashboardPage from './components/SuperAdminDashboardPage.jsx'
 import { apiRequest, clearAuthToken, getAuthToken, saveAuthToken } from './api.js'
 import './components/ReferenceDashboard.css'
+import './components/DashboardTheme.css'
 
 function getDashboardPath(role) {
   const rolePaths = {
@@ -59,7 +60,8 @@ function App() {
   }
 
   if (restoringSession) {
-    return <main className="session-loading" role="status">Checking your session...</main>
+    // Stay blank while the saved session is checked: no loading text.
+    return null
   }
 
   return (

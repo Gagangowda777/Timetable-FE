@@ -1,0 +1,316 @@
+/* ==========================================================================
+   Shared dashboard theme — flat white cards, soft canvas, compact stats.
+   Loaded last so it wins over the component and reference layers.
+   Applies to the student, faculty, department admin, academic admin and
+   super admin dashboards.
+   ========================================================================== */
+
+body:has(.dashboard-page) {
+  background: #f1f5fb;
+}
+
+.dashboard-page,
+.admin-dashboard-page,
+.super-admin-page {
+  background: #f1f5fb !important;
+}
+
+/* ---------- Sidebar ---------- */
+.dashboard-page .dashboard-header {
+  border-right: 1px solid #e8eef7 !important;
+  background: #ffffff !important;
+}
+
+.dashboard-page .dashboard-brand {
+  color: #1e293b !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.01em !important;
+  text-transform: none !important;
+}
+
+.dashboard-page .dashboard-brand::before {
+  border-color: #2563eb !important;
+  border-radius: 10px !important;
+  color: #2563eb !important;
+  font-weight: 800 !important;
+}
+
+.dashboard-page .account-copy span {
+  color: #94a3b8 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+
+.dashboard-page .account-copy strong {
+  color: #0f172a !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+/* Menu items: 46px tall, rounded 10px, solid blue when active */
+.dashboard-page .timetable-tabs,
+.admin-dashboard-page .admin-tabs,
+.super-admin-page .super-tabs {
+  gap: 6px !important;
+}
+
+.dashboard-page .timetable-tabs button,
+.admin-dashboard-page .admin-tabs button,
+.super-admin-page .super-tabs button {
+  min-height: 46px !important;
+  padding: 0 14px !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  color: #334155 !important;
+  background: transparent !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+
+.dashboard-page .timetable-tabs button:hover,
+.admin-dashboard-page .admin-tabs button:hover,
+.super-admin-page .super-tabs button:hover {
+  color: #2563eb !important;
+  background: #f1f5fb !important;
+}
+
+.dashboard-page .timetable-tabs button.is-active,
+.admin-dashboard-page .admin-tabs button.is-active,
+.super-admin-page .super-tabs button.is-active {
+  color: #ffffff !important;
+  background: #2563eb !important;
+  box-shadow: 0 8px 16px rgba(37, 99, 235, 0.22) !important;
+}
+
+.dashboard-page .timetable-tabs button.is-active:hover,
+.admin-dashboard-page .admin-tabs button.is-active:hover,
+.super-admin-page .super-tabs button.is-active:hover {
+  color: #ffffff !important;
+  background: #1d4ed8 !important;
+}
+
+.dashboard-page .dashboard-header .sign-out-button {
+  border: 1px solid #fde2e1 !important;
+  border-radius: 10px !important;
+  color: #ef4444 !important;
+  background: #fef2f2 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+/* Bright red on hover, on every dashboard. */
+.dashboard-page .dashboard-header .sign-out-button:hover,
+.dashboard-page .dashboard-header .sign-out-button:focus-visible {
+  border-color: #ef4444 !important;
+  color: #ffffff !important;
+  background: #ef4444 !important;
+  box-shadow: 0 8px 18px rgba(239, 68, 68, 0.28) !important;
+  transform: none;
+}
+
+/* ---------- Page header ---------- */
+.dashboard-welcome,
+.admin-welcome,
+.super-welcome {
+  min-height: 0 !important;
+  margin-bottom: 24px !important;
+  padding: 0 0 18px !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e3e9f3 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.dashboard-welcome h1,
+.admin-welcome h1,
+.super-welcome h1 {
+  margin: 6px 0 4px !important;
+  color: #0f172a !important;
+  font-size: clamp(1.5rem, 2.4vw, 1.9rem) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+}
+
+.dashboard-welcome p,
+.admin-welcome p,
+.super-welcome p {
+  color: #64748b !important;
+  font-size: 13px !important;
+}
+
+.dashboard-eyebrow,
+.dashboard-cohort,
+.dashboard-date {
+  font-size: 12px !important;
+}
+
+/* ---------- Cards ---------- */
+.dashboard-stats,
+.admin-metrics,
+.super-metrics,
+.super-analytics-metrics {
+  gap: 16px !important;
+}
+
+.today-section,
+.week-section,
+.notification-section,
+.faculty-workload,
+.faculty-change-section,
+.admin-panel,
+.super-panel,
+.entity-panel,
+.settings-panel,
+.report-panel,
+.analytics-panel,
+.audit-panel {
+  border: 1px solid #e8eef7 !important;
+  border-radius: 14px !important;
+  background: #ffffff !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+}
+
+/* ---------- Stat tiles ---------- */
+.dashboard-stats .stat-item,
+.admin-metrics article,
+.super-metrics article,
+.super-analytics-metrics article {
+  min-height: 0 !important;
+  padding: 16px 18px !important;
+  border: 1px solid #e8eef7 !important;
+  border-radius: 12px !important;
+  background: #ffffff !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+  backdrop-filter: none !important;
+}
+
+.dashboard-stats .stat-label,
+.stat-label,
+.admin-metrics article span,
+.super-metrics article span,
+.super-analytics-metrics article span {
+  color: #64748b !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+}
+
+.dashboard-stats .stat-item strong,
+.stat-item strong,
+.admin-metrics article strong,
+.super-metrics article strong,
+.super-analytics-metrics article strong {
+  margin: 8px 0 4px !important;
+  color: #0f172a !important;
+  font-size: 30px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1 !important;
+}
+
+.dashboard-stats .stat-item > span:last-child,
+.admin-metrics article small,
+.super-metrics article small {
+  color: #94a3b8 !important;
+  font-size: 12px !important;
+}
+
+/* ---------- Section headings ---------- */
+.section-kicker,
+.admin-kicker,
+.super-kicker {
+  color: #2563eb !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+}
+
+.section-heading h2,
+.notification-heading h2,
+.faculty-workload h2,
+.faculty-workload-heading h2,
+.admin-panel-heading h2,
+.super-panel-heading h2 {
+  margin: 4px 0 0 !important;
+  color: #0f172a !important;
+  font-size: 1.15rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+}
+
+.today-date-chip,
+.week-controls > span,
+.analytics-period,
+.audit-count,
+.request-count {
+  border: 1px solid #e8eef7 !important;
+  border-radius: 999px !important;
+  color: #475569 !important;
+  background: #f6f9fe !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+
+/* ---------- List rows ---------- */
+.today-class,
+.notification-item,
+.faculty-request-item,
+.structure-list article,
+.recent-audit-list article {
+  border-color: #eef2f8 !important;
+}
+
+.today-class,
+.notification-item {
+  border-radius: 12px !important;
+}
+
+/* Keep the time and the status away from the card edge. */
+.dashboard-page .today-class {
+  padding: 14px 18px !important;
+  gap: 1rem !important;
+}
+
+.dashboard-page .today-class .class-time {
+  padding-left: 0;
+}
+
+/* ---------- Tables ---------- */
+.admin-table th,
+.super-table th,
+.faculty-table th,
+.audit-table th,
+.change-request-table th,
+.daily-hours-table th {
+  color: #64748b !important;
+  background: #f8fafd !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+}
+
+.admin-table td,
+.super-table td,
+.faculty-table td,
+.audit-table td,
+.change-request-table td {
+  border-color: #eef2f8 !important;
+  color: #334155 !important;
+  font-size: 13px !important;
+}
+
+/* ---------- Badges ---------- */
+.admin-live-badge,
+.super-admin-badge,
+.live-badge {
+  border-radius: 999px !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+}

@@ -339,3 +339,181 @@
 .manual-conflict-list {
   grid-column: 1 / -1;
 }
+/* Manual timetable card: more breathing room between the heading, the
+   selectors and the grid. */
+.manual-timetable-heading {
+  padding: 26px 26px 22px;
+  border-bottom: 1px solid var(--admin-line);
+}
+
+.manual-timetable-actions {
+  gap: 10px;
+}
+
+.manual-selection-grid {
+  gap: 20px 22px;
+  padding: 24px 26px 4px;
+}
+
+.manual-selection-grid label,
+.manual-version-bar label,
+.manual-entry-form label {
+  gap: 8px;
+  font-size: 12px;
+  letter-spacing: 0.01em;
+}
+
+.manual-selection-grid select,
+.manual-version-bar select,
+.manual-entry-form select {
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.manual-version-bar {
+  gap: 14px;
+  padding: 20px 26px 24px;
+}
+
+.manual-version-bar label {
+  min-width: min(280px, 100%);
+}
+
+.manual-grid-scroll {
+  border-top: 1px solid var(--admin-line);
+}
+
+.manual-grid-empty {
+  padding: 34px 24px;
+  font-size: 12.5px;
+}
+
+.manual-validation-summary,
+.version-comparison-summary,
+.manual-conflict-list {
+  margin: 0 26px 20px;
+}
+
+@media (max-width: 720px) {
+  .manual-timetable-heading {
+    padding: 20px 16px 16px;
+  }
+
+  .manual-selection-grid {
+    padding: 18px 16px 4px;
+  }
+
+  .manual-version-bar {
+    padding: 16px 16px 20px;
+  }
+
+  .manual-validation-summary,
+  .version-comparison-summary,
+  .manual-conflict-list {
+    margin-inline: 16px;
+  }
+}
+
+/* Draft timetables of the department, listed under the manual heading. */
+.manual-draft-list {
+  margin: 0 21px 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--surface-border);
+  border-radius: 10px;
+  background: var(--bg-mesh);
+}
+
+.manual-draft-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.manual-draft-heading h3 {
+  margin: 0;
+  color: var(--text-main);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.manual-draft-heading span {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.manual-draft-list ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.manual-draft-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid #e6ebf3;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.manual-draft-main strong {
+  color: var(--text-main);
+  font-size: 12px;
+}
+
+.manual-draft-main p {
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: 10.5px;
+}
+
+.manual-draft-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fdf3e2;
+  color: #b45309;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.manual-draft-meta {
+  color: var(--text-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.manual-draft-item .admin-secondary-button {
+  min-height: 30px;
+  padding: 0 12px;
+  font-size: 11px;
+}
+
+.manual-draft-empty {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+@media (max-width: 720px) {
+  .manual-draft-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 6px;
+  }
+
+  .manual-draft-meta {
+    grid-column: 1 / -1;
+  }
+}

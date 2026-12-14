@@ -1122,3 +1122,25 @@
     width: 100%;
   }
 }
+
+/* Tablets and narrow windows: stack the overview panels so headings and
+   links do not crowd each other. */
+@media (max-width: 1150px) {
+  .super-overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .super-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .super-panel-heading {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    row-gap: 8px;
+  }
+
+  .super-panel-heading h2 {
+    font-size: 1.4rem;
+  }
+}

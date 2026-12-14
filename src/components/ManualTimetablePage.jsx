@@ -9,6 +9,13 @@ const emptyOptions = {
   subjects: [], faculty: [], rooms: [], labs: [], workingDays: [], timeSlots: [],
 }
 
+function formatStamp(value) {
+  if (!value) return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  return new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric' }).format(date)
+}
+
 function ManualTimetablePage({ session }) {
   const [options, setOptions] = useState(emptyOptions)
   const [selection, setSelection] = useState(() => ({
@@ -17,6 +24,7 @@ function ManualTimetablePage({ session }) {
     programId: '', batchId: '', semesterId: '', sectionId: '',
   }))
   const [entries, setEntries] = useState([])
+  const [drafts, setDrafts] = useState([])
   const [versions, setVersions] = useState([])
   const [selectedVersionId, setSelectedVersionId] = useState('')
   const [comparisonEntries, setComparisonEntries] = useState([])
@@ -43,6 +51,31 @@ function ManualTimetablePage({ session }) {
       .finally(() => { if (active) setOptionsLoading(false) })
     return () => { active = false }
   }, [session.departmentId, session.role])
+
+  // Every draft timetable version in the department, shown under the heading.
+  useEffect(() => {
+    let active = true
+    const query = new URLSearchParams()
+    if (session.role === 'department-admin' && session.departmentId) query.set('departmentId', session.departmentId)
+    apiRequest(`/admin/manual-timetable/drafts?${query.toString()}`)
+      .then((result) => { if (active) setDrafts(result.drafts || []) })
+      .catch(() => { if (active) setDrafts([]) })
+    return () => { active = false }
+  }, [session.departmentId, session.role, reloadKey])
+
+  function openDraft(draft) {
+    setSelection({
+      academicYearId: String(draft.academicYearId || ''),
+      departmentId: String(draft.departmentId || session.departmentId || ''),
+      programId: String(draft.programId || ''),
+      batchId: String(draft.batchId || ''),
+      semesterId: String(draft.semesterId || ''),
+      sectionId: String(draft.sectionId || ''),
+    })
+    setSelectedVersionId(String(draft.id))
+    setValidation(null)
+    setNotice(`Opened draft version ${draft.versionNumber}${draft.section ? ` for ${draft.section}` : ''}.`)
+  }
 
   const hasSelection = hierarchyFields.every((field) => selection[field])
   const selectionQuery = new URLSearchParams(Object.fromEntries(
@@ -268,6 +301,30 @@ function ManualTimetablePage({ session }) {
           <button className="admin-primary-button" type="button" disabled={!hasSelection || !isDraftVersion || generating || validating} onClick={generateTimetable}>{generating ? 'Generating...' : 'Generate draft'}</button>
         </div>
       </div>
+      <section className="manual-draft-list" aria-labelledby="manual-draft-heading">
+        <div className="manual-draft-heading">
+          <h3 id="manual-draft-heading">Draft timetables</h3>
+          <span>{drafts.length} {drafts.length === 1 ? 'draft' : 'drafts'}</span>
+        </div>
+        {drafts.length ? (
+          <ul>
+            {drafts.map((draft) => (
+              <li key={draft.id} className="manual-draft-item">
+                <div className="manual-draft-main">
+                  <strong>{draft.section || 'Section'}</strong>
+                  <p>{[session.role === 'department-admin' ? null : draft.department, draft.academicYear, draft.program, draft.batch, draft.semester].filter(Boolean).join(' · ')}</p>
+                </div>
+                <span className="manual-draft-tag">V{draft.versionNumber} · Draft</span>
+                <span className="manual-draft-meta">{draft.entryCount} {draft.entryCount === 1 ? 'entry' : 'entries'}</span>
+                <span className="manual-draft-meta">{formatStamp(draft.createdAt)}</span>
+                <button className="admin-secondary-button" type="button" onClick={() => openDraft(draft)}>Open</button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="manual-draft-empty">No draft timetables in your department.</p>
+        )}
+      </section>
       <div className="manual-selection-grid">
         <label>Academic year<select value={selection.academicYearId} onChange={(event) => changeSelection('academicYearId', event.target.value)} disabled={optionsLoading}>
           <option value="">Select year</option>{options.academicYears.filter((year) => !selectedDepartment || session.role !== 'department-admin' || (selectedDepartment.academicYearIds || []).includes(year.id)).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}

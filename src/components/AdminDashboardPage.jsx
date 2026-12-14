@@ -39,6 +39,7 @@ function AdminDashboardPage({ session, onSignOut }) {
   const isAcademicAdmin = session.role === 'academic-admin'
   const roleLabel = isAcademicAdmin ? 'Academic Admin' : 'Department Admin'
   const [activeView, setActiveView] = useState('overview')
+  const [sidebarOpen, setSidebarOpen] = useState(true)
   const [departments, setDepartments] = useState([])
   const [rooms, setRooms] = useState([])
   const [departmentId] = useState(session.departmentId)
@@ -57,6 +58,8 @@ function AdminDashboardPage({ session, onSignOut }) {
   const [changeRequests, setChangeRequests] = useState([])
   const [leaveRequests, setLeaveRequests] = useState([])
   const [loading, setLoading] = useState(true)
+  const [reviewSchedule, setReviewSchedule] = useState(null)
+  const [calendarDetail, setCalendarDetail] = useState(null)
   const [reloadKey, setReloadKey] = useState(0)
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [scheduleConflicts, setScheduleConflicts] = useState([])
@@ -108,8 +111,9 @@ function AdminDashboardPage({ session, onSignOut }) {
 
   const department = departments.find((item) => item.id === departmentId)?.name || departments[0]?.name || 'Department'
 
+  // Stay blank while the workspace loads: no loading text.
   if (loading && !departments.length) {
-    return <main className="dashboard-page admin-dashboard-page"><div className="admin-dashboard-content" role="status">Loading scheduling workspace...</div></main>
+    return null
   }
 
   const tabs = isAcademicAdmin
@@ -158,10 +162,18 @@ function AdminDashboardPage({ session, onSignOut }) {
       }
       setNotice(messages[status] || `Timetable status changed to ${status}.`)
       setReloadKey((key) => key + 1)
+      return true
     } catch (error) {
       setNotice(error.message)
       setApprovalConflicts(error.conflicts || [])
+      return false
     }
+  }
+
+  async function approveReviewedSchedule() {
+    if (!reviewSchedule) return
+    const approved = await updateScheduleStatus([reviewSchedule.id], 'Approved')
+    if (approved) setReviewSchedule(null)
   }
 
   async function createSchedule(event) {
@@ -327,23 +339,15 @@ function AdminDashboardPage({ session, onSignOut }) {
   function renderScheduleToolbar({ search = true, status = false, view = false } = {}) {
     return (
       <div className="schedule-toolbar">
-        <div className="schedule-day-chips" role="group" aria-label="Filter schedules by day">
-          <button type="button" className={scheduleDay === 'All' ? 'is-active' : ''} aria-pressed={scheduleDay === 'All'} onClick={() => setScheduleDay('All')}>All days</button>
-          {boardDays.map((day) => (
-            <button type="button" key={day} className={scheduleDay === day ? 'is-active' : ''} aria-pressed={scheduleDay === day} onClick={() => setScheduleDay(day)}>
-              {day.slice(0, 3)}{day === todayName && <i className="today-dot" aria-hidden="true" title="Today" />}
-            </button>
-          ))}
-        </div>
         <div className="schedule-toolbar-controls">
+          {search && (
+            <input className="schedule-search" type="search" aria-label="Search schedules" placeholder="Search subject, faculty, room..." value={scheduleQuery} onChange={(event) => setScheduleQuery(event.target.value)} />
+          )}
           {status && (
             <select aria-label="Filter schedules by status" value={scheduleStatus} onChange={(event) => setScheduleStatus(event.target.value)}>
               <option value="All">All statuses</option>
               {scheduleStatusOptions.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
-          )}
-          {search && (
-            <input className="schedule-search" type="search" aria-label="Search schedules" placeholder="Search subject, faculty, room..." value={scheduleQuery} onChange={(event) => setScheduleQuery(event.target.value)} />
           )}
           {view && (
             <div className="schedule-view-toggle" role="group" aria-label="Timetable view">
@@ -351,7 +355,14 @@ function AdminDashboardPage({ session, onSignOut }) {
               <button type="button" className={scheduleView === 'list' ? 'is-active' : ''} aria-pressed={scheduleView === 'list'} onClick={() => setScheduleView('list')}>List</button>
             </div>
           )}
-          <span className="schedule-result-count">{filteredSchedules.length} of {visibleSchedules.length} classes</span>
+        </div>
+        <div className="schedule-day-chips" role="group" aria-label="Filter schedules by day">
+          <button type="button" className={scheduleDay === 'All' ? 'is-active' : ''} aria-pressed={scheduleDay === 'All'} onClick={() => setScheduleDay('All')}>All days</button>
+          {boardDays.map((day) => (
+            <button type="button" key={day} className={scheduleDay === day ? 'is-active' : ''} aria-pressed={scheduleDay === day} onClick={() => setScheduleDay(day)}>
+              {day.slice(0, 3)}{day === todayName && <i className="today-dot" aria-hidden="true" title="Today" />}
+            </button>
+          ))}
         </div>
       </div>
     )
@@ -367,38 +378,72 @@ function AdminDashboardPage({ session, onSignOut }) {
 
   function renderScheduleBoard() {
     if (!filteredSchedules.length) return renderScheduleEmpty(visibleSchedules.length ? 'No classes match the current filters.' : 'No schedules have been created yet.')
+    // Same week grid as the student dashboard: a date in each cell and one
+    // coloured chip per class.
+    const weekStart = new Date()
+    weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7))
+    const dateForDay = (day) => {
+      const date = new Date(weekStart)
+      date.setDate(weekStart.getDate() + weekdays.indexOf(day))
+      return date.getDate()
+    }
+    const statusTints = {
+      Published: ['#1d4ed8', '#e8f0ff'],
+      Approved: ['#047857', '#e7f7ef'],
+      Draft: ['#b45309', '#fdf3e2'],
+      'Awaiting approval': ['#b45309', '#fdf3e2'],
+      'Under review': ['#4338ca', '#eef0ff'],
+      'Returned for changes': ['#b45309', '#fdf3e2'],
+      Rejected: ['#b91c1c', '#fdecec'],
+    }
     return (
-      <div className="schedule-board-scroll">
-        <div
-          className="schedule-board"
-          style={{ gridTemplateColumns: `repeat(${boardDays.length}, minmax(190px, 1fr))`, minWidth: `${boardDays.length * 202}px` }}
-        >
-          {boardDays.map((day) => {
-            const dayItems = filteredSchedules.filter((item) => item.day === day)
-              .sort((left, right) => left.start.localeCompare(right.start))
-            const isToday = day === todayName
-            return (
-              <section className={`schedule-board-day${isToday ? ' is-today' : ''}`} key={day} aria-label={day}>
-                <header className="schedule-board-day-heading">
-                  <strong>{day}</strong>
-                  <span>{dayItems.length} {dayItems.length === 1 ? 'class' : 'classes'}{isToday ? ' · Today' : ''}</span>
-                </header>
-                <div className="schedule-board-items">
-                  {dayItems.length ? dayItems.map((item) => (
-                    <article className={`schedule-board-card schedule-board-card--${scheduleStatusTone(item.status)}`} key={item.id}>
-                      <div className="schedule-board-card-time"><strong>{item.start}</strong><span>–{item.end}</span></div>
-                      <div className="schedule-board-card-body">
-                        <strong>{item.subject}</strong>
-                        <span className="schedule-board-card-meta">{item.code}{isAcademicAdmin && item.department ? ` · ${item.department}` : ''}</span>
-                        <small>{item.faculty} · {item.room}</small>
-                      </div>
-                      <span className="schedule-board-card-status">{item.status}</span>
-                    </article>
-                  )) : <p className="schedule-board-empty">{scheduleFiltersActive ? 'No matching classes' : 'No classes scheduled'}</p>}
-                </div>
-              </section>
-            )
-          })}
+      <div className="admin-calendar" style={{ '--cal-cols': boardDays.length }}>
+        <div className="calendar-scroll">
+          <div className="calendar-weekdays" aria-hidden="true">
+            {boardDays.map((day) => <span key={day}>{day.slice(0, 3).toUpperCase()}</span>)}
+          </div>
+          <div className="calendar-grid">
+            {boardDays.map((day) => {
+              const dayItems = filteredSchedules.filter((item) => item.day === day)
+                .sort((left, right) => left.start.localeCompare(right.start))
+              const isToday = day === todayName
+              return (
+                <section className={`calendar-cell${isToday ? ' is-today' : ''}`} key={day} aria-label={`${day} timetable`}>
+                  <button
+                    type="button"
+                    className="cell-head"
+                    aria-label={`View all classes on ${day}`}
+                    onClick={() => setCalendarDetail({ type: 'day', day, items: dayItems })}
+                  >
+                    <span className="cell-date">{dateForDay(day)}</span>
+                    <div className="cell-tools">
+                      {dayItems.length > 0 && <span className="cell-count">{dayItems.length}</span>}
+                      <span className="cell-add" aria-hidden="true">+</span>
+                    </div>
+                  </button>
+                  <div className="cell-events">
+                    {dayItems.slice(0, 3).map((item) => {
+                      const [color, background] = statusTints[item.status] || ['#475569', '#eef2f7']
+                      return (
+                        <button
+                          type="button"
+                          className="event-chip"
+                          key={item.id}
+                          style={{ '--event-color': color, '--event-bg': background }}
+                          title={`${item.subject} · ${item.start}–${item.end} · ${item.faculty} · ${item.room} · ${item.status}`}
+                          onClick={() => setCalendarDetail({ type: 'class', item })}
+                        >
+                          <span className="event-name">{item.start} {item.subject}</span>
+                          <span className="event-dot" aria-hidden="true" />
+                        </button>
+                      )
+                    })}
+                    {dayItems.length > 3 && <button type="button" className="event-more" onClick={() => setCalendarDetail({ type: 'day', day, items: dayItems })}>+{dayItems.length - 3} more</button>}
+                  </div>
+                </section>
+              )
+            })}
+          </div>
         </div>
       </div>
     )
@@ -409,15 +454,17 @@ function AdminDashboardPage({ session, onSignOut }) {
     return (        <div className="admin-table-scroll">
         <table className={`admin-table${isAcademicAdmin ? ' wide' : ''}`}>
           <colgroup>
-            <col style={{ width: '11%' }} />
-            <col style={{ width: '26%' }} />
-            {isAcademicAdmin && <col style={{ width: '16%' }} />}
-            <col style={{ width: '15%' }} />
-            <col style={{ width: '14%' }} />
-            <col style={{ width: '9%' }} />
+            <col style={{ width: isAcademicAdmin ? '5%' : '6%' }} />
+            <col style={{ width: isAcademicAdmin ? '12%' : '14%' }} />
+            <col style={{ width: isAcademicAdmin ? '22%' : '26%' }} />
+            {isAcademicAdmin && <col style={{ width: '14%' }} />}
+            <col style={{ width: isAcademicAdmin ? '14%' : '16%' }} />
+            <col style={{ width: isAcademicAdmin ? '12%' : '14%' }} />
+            <col style={{ width: isAcademicAdmin ? '21%' : '24%' }} />
           </colgroup>
           <thead>
             <tr>
+              <th className="schedule-index-heading">S. No.</th>
               <th>Day &amp; time</th>
               <th>Subject</th>
               {isAcademicAdmin && <th>Department</th>}
@@ -427,14 +474,22 @@ function AdminDashboardPage({ session, onSignOut }) {
             </tr>
           </thead>
           <tbody>
-            {filteredSchedules.map((item) => (
+            {filteredSchedules.map((item, index) => (
               <tr key={item.id} className={item.day === todayName ? 'schedule-row-today' : ''}>
+                <td className="schedule-index">{index + 1}</td>
                 <td><strong>{item.day}</strong><span>{item.start}–{item.end}</span></td>
                 <td><strong>{item.subject}</strong><span>{item.code}</span></td>
                 {isAcademicAdmin && <td>{item.department}</td>}
                 <td>{item.faculty}</td>
                 <td>{item.room}</td>
-                <td><span className={`status-pill status-${item.status.toLowerCase().replaceAll(' ', '-')}`}>{item.status}</span></td>
+                <td className="schedule-status-cell">
+                  <span className={`status-pill status-${item.status.toLowerCase().replaceAll(' ', '-')}`}>{item.status}</span>
+                  {item.status === 'Draft' && (
+                    <button className="schedule-review-button" type="button" onClick={() => { setApprovalConflicts([]); setReviewSchedule(item) }}>
+                      Review
+                    </button>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -487,21 +542,7 @@ function AdminDashboardPage({ session, onSignOut }) {
           {renderScheduleToolbar({ status: false, view: false })}
           {renderScheduleTable()}
         </section>
-        <section className="admin-quick-actions" aria-label="Scheduling actions">
-          {isAcademicAdmin ? (
-            <>
-              <button type="button" onClick={() => setActiveView('conflicts')}><span>01</span><strong>Resolve conflicts</strong><small>{openConflicts.length} open items</small></button>
-              <button type="button" onClick={() => setActiveView('settings')}><span>02</span><strong>Configure working hours</strong><small>{workingDays.length} active days · {timeSlots.length} time slots</small></button>
-              <button type="button" onClick={() => setActiveView('change-requests')}><span>03</span><strong>Review faculty requests</strong><small>{pendingRequests} pending requests</small></button>
-            </>
-          ) : (
-            <>
-              <button type="button" onClick={() => setIsCreateOpen(true)}><span>01</span><strong>Create timetable</strong><small>Assign course, faculty, and room</small></button>
-              <button type="button" onClick={() => setActiveView('faculty')}><span>02</span><strong>Faculty availability</strong><small>Review teaching availability</small></button>
-              <button type="button" onClick={() => setActiveView('approvals')}><span>03</span><strong>Review approvals</strong><small>{pendingSchedules.length} schedules to review</small></button>
-            </>
-          )}
-        </section>
+
       </>
     )
   }
@@ -515,7 +556,7 @@ function AdminDashboardPage({ session, onSignOut }) {
             {visibleConflicts.map((item) => (
               <article className={`conflict-row${item.status === 'Resolved' ? ' is-resolved' : ''}`} key={item.id}>
                 <span className="conflict-indicator" aria-hidden="true" />
-                <div className="conflict-info"><div className="conflict-title"><strong>{item.type}</strong><span>{item.status}</span></div><p>{item.detail}</p><small>{item.day} · {item.time} · {item.schedules}</small></div>
+                <div className="conflict-info"><div className="conflict-title"><strong>{item.type}</strong><span className={`conflict-status ${item.status === 'Resolved' ? 'is-resolved' : 'is-open'}`}>{item.status}</span></div><p>{item.detail}</p><small>{item.day} · {item.time} · {item.schedules}</small></div>
                 {item.status === 'Open' && (item.isCrossDepartment && !isAcademicAdmin
                   ? <span className="request-count" title="Cross-department conflicts are resolved by an Academic Admin">Academic admin only</span>
                   : <button className="admin-secondary-button" type="button" disabled={resolvingConflictId === item.id} onClick={() => resolveConflict(item.id)}>{resolvingConflictId === item.id ? 'Applying fix…' : 'Resolve'}</button>)}
@@ -571,7 +612,7 @@ function AdminDashboardPage({ session, onSignOut }) {
                     <button className="admin-secondary-button" type="button" onClick={() => requestReviewAction(item, 'Returned for changes')}>Return for changes</button>
                     <button className="admin-secondary-button" type="button" onClick={() => requestReviewAction(item, 'Rejected')}>Reject</button>
                   </>}
-                  {!isAcademicAdmin && ['Draft', 'Returned for changes'].includes(item.status) && <button className="admin-secondary-button" type="button" onClick={() => updateScheduleStatus([item.id], 'Awaiting approval')}>Submit</button>}
+                  {!isAcademicAdmin && ['Draft', 'Returned for changes'].includes(item.status) && <button className="admin-primary-button approval-submit-button" type="button" onClick={() => updateScheduleStatus([item.id], 'Awaiting approval')}>Submit</button>}
                   {!isAcademicAdmin && item.status === 'Approved' && <button className="admin-primary-button" type="button" onClick={() => updateScheduleStatus([item.id], 'Published')}>Publish</button>}
                 </div>
               </article>
@@ -623,7 +664,7 @@ function AdminDashboardPage({ session, onSignOut }) {
     return (
       <>
         <section className="admin-panel">
-          <div className="admin-panel-heading"><div><p className="admin-kicker">FACULTY SCHEDULE SUPPORT</p><h2>Timetable change requests</h2><p>Review requested changes to assigned classes and labs.</p></div><span className="request-count">{pendingChangeRequests.length} pending</span></div>
+          <div className="admin-panel-heading"><div><p className="admin-kicker">FACULTY SCHEDULE SUPPORT</p><h2>Timetable change requests</h2><p>Review requested changes to assigned classes and labs.</p></div><span className={`request-count${pendingChangeRequests.length ? '' : ' is-empty'}`}>{pendingChangeRequests.length} pending</span></div>
           {changeRequests.length ? (
             <div className="admin-table-scroll"><table className="admin-table change-request-table"><thead><tr><th>Faculty member</th><th>Assigned class</th><th>Current time</th><th>Requested change</th><th>Reason</th><th>Status</th><th>Review</th></tr></thead><tbody>
               {changeRequests.map((item) => (
@@ -642,7 +683,7 @@ function AdminDashboardPage({ session, onSignOut }) {
         </section>
 
         <section className="admin-panel">
-          <div className="admin-panel-heading"><div><p className="admin-kicker">FACULTY LEAVE SUPPORT</p><h2>Faculty leave requests</h2><p>Approve or decline leave requested by your teaching staff.</p></div><span className="request-count">{pendingLeaveRequests.length} pending</span></div>
+          <div className="admin-panel-heading"><div><p className="admin-kicker">FACULTY LEAVE SUPPORT</p><h2>Faculty leave requests</h2><p>Approve or decline leave requested by your teaching staff.</p></div><span className={`request-count${pendingLeaveRequests.length ? '' : ' is-empty'}`}>{pendingLeaveRequests.length} pending</span></div>
           {leaveRequests.length ? (
             <div className="admin-table-scroll"><table className="admin-table change-request-table"><thead><tr><th>Faculty member</th><th>Leave type</th><th>Dates</th><th>Reason</th><th>Status</th><th>Review</th></tr></thead><tbody>
               {leaveRequests.map((item) => (
@@ -776,14 +817,18 @@ function AdminDashboardPage({ session, onSignOut }) {
   }
 
   return (
-    <main className="dashboard-page admin-dashboard-page">
+    <main className={`dashboard-page admin-dashboard-page${sidebarOpen ? '' : ' is-sidebar-collapsed'}`}>
       <header className="dashboard-header">
+        <button className="sidebar-toggle" type="button" aria-label="Hide menu" aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(false)}><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></button>
         <a className="dashboard-brand" href="#admin-dashboard"><span>Timetable Allocation<br />&amp; Management</span></a>
+        <nav className="admin-tabs" aria-label="Admin dashboard sections">{tabs.map(([id, label]) => <button className={activeView === id ? 'is-active' : ''} type="button" key={id} aria-current={activeView === id ? 'page' : undefined} onClick={() => { setActiveView(id); setNotice('') }}>{label}{id === 'conflicts' && openConflicts.length > 0 && <span>{openConflicts.length}</span>}{id === 'change-requests' && pendingRequests > 0 && <span>{pendingRequests}</span>}</button>)}</nav>
         <div className="dashboard-account"><div className="account-copy"><span>{roleLabel}</span><strong>{session.identity}</strong></div><button className="sign-out-button" type="button" onClick={onSignOut}>Sign out</button></div>
       </header>
+
+      {!sidebarOpen && <button className="sidebar-reopen" type="button" aria-label="Show menu" onClick={() => setSidebarOpen(true)}><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></button>}
+
       <div className="admin-dashboard-content" id="admin-dashboard">
-        <section className="admin-welcome"><div><p className="admin-kicker">SCHEDULING WORKSPACE · {roleLabel.toUpperCase()}</p><h1>{isAcademicAdmin ? 'Institution scheduling' : 'Department scheduling'}</h1><p>{isAcademicAdmin ? 'Coordinate schedules, standards, and approvals across departments.' : 'Build and review your department’s teaching timetable.'}</p></div><span className="admin-live-badge">LIVE WORKSPACE</span></section>
-        <nav className="admin-tabs" aria-label="Admin dashboard sections">{tabs.map(([id, label]) => <button className={activeView === id ? 'is-active' : ''} type="button" key={id} aria-current={activeView === id ? 'page' : undefined} onClick={() => { setActiveView(id); setNotice('') }}>{label}{id === 'conflicts' && openConflicts.length > 0 && <span>{openConflicts.length}</span>}{id === 'change-requests' && pendingRequests > 0 && <span>{pendingRequests}</span>}</button>)}</nav>
+        <section className="admin-welcome"><div><p className="admin-kicker">SCHEDULING WORKSPACE · {roleLabel.toUpperCase()}</p><h1>{isAcademicAdmin ? 'Institution scheduling' : 'Department scheduling'}</h1><p>{isAcademicAdmin ? 'Coordinate schedules, standards, and approvals across departments.' : 'Build and review your department’s teaching timetable.'}</p></div></section>
         {notice && <p className="admin-notice" role="status">{notice}</p>}
         {activeView === 'overview' && renderOverview()}
         {activeView === 'manual-timetable' && <ManualTimetablePage session={session} />}
@@ -811,6 +856,84 @@ function AdminDashboardPage({ session, onSignOut }) {
               {scheduleConflicts.length > 0 && <ul className="schedule-conflict-list" role="alert">{scheduleConflicts.map((item, index) => <li key={`${item.type}-${item.existingEntryId ?? index}`}><strong>{item.type.replaceAll('_', ' ')}</strong><span>{item.message}</span></li>)}</ul>}
               <div className="admin-modal-actions"><button className="admin-secondary-button" type="button" onClick={() => setIsCreateOpen(false)}>Cancel</button><button className="admin-primary-button" type="submit">Add to draft timetable</button></div>
             </form>
+          </section>
+        </div>
+      )}
+
+      {calendarDetail && (
+        <div className="admin-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setCalendarDetail(null) }}>
+          <section className="admin-modal admin-calendar-popup" role="dialog" aria-modal="true" aria-labelledby="calendar-popup-heading">
+            <button type="button" className="admin-modal-close" aria-label="Close dialog" onClick={() => setCalendarDetail(null)}>×</button>
+            {calendarDetail.type === 'day' ? (
+              <>
+                <p className="admin-kicker">DAY OVERVIEW</p>
+                <h2 id="calendar-popup-heading">{calendarDetail.day}</h2>
+                <p className="admin-popup-sub">{calendarDetail.items.length} {calendarDetail.items.length === 1 ? 'class' : 'classes'} scheduled</p>
+                {calendarDetail.items.length > 0 ? (
+                  <ul className="admin-popup-class-list">
+                    {calendarDetail.items.map((item) => (
+                      <li key={item.id}>
+                        <button type="button" className="admin-popup-class-row" onClick={() => setCalendarDetail({ type: 'class', item })}>
+                          <span className="admin-popup-time">{item.start} – {item.end}</span>
+                          <span className="admin-popup-copy"><strong>{item.subject}</strong><small>{item.code} · {item.faculty}</small></span>
+                          <span className="admin-popup-room">{item.room}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : <p className="admin-popup-sub">No classes scheduled for this day.</p>}
+              </>
+            ) : (
+              <>
+                <p className="admin-kicker">CLASS DETAILS</p>
+                <h2 id="calendar-popup-heading">{calendarDetail.item.subject}</h2>
+                <p className="admin-popup-sub">{calendarDetail.item.code} · {calendarDetail.item.department}</p>
+                <dl className="schedule-detail-list">
+                  <div><dt>Day</dt><dd>{calendarDetail.item.day}</dd></div>
+                  <div><dt>Time</dt><dd>{calendarDetail.item.start} – {calendarDetail.item.end}</dd></div>
+                  <div><dt>Faculty</dt><dd>{calendarDetail.item.faculty}</dd></div>
+                  <div><dt>Room</dt><dd>{calendarDetail.item.room}</dd></div>
+                  <div><dt>Student group</dt><dd>{calendarDetail.item.group || 'Not set'}</dd></div>
+                  <div><dt>Status</dt><dd><span className={`status-pill status-${calendarDetail.item.status.toLowerCase().replaceAll(' ', '-')}`}>{calendarDetail.item.status}</span></dd></div>
+                </dl>
+                <div className="admin-modal-actions">
+                  <button className="admin-secondary-button" type="button" onClick={() => setCalendarDetail(null)}>Close</button>
+                  {calendarDetail.item.status === 'Draft' && (
+                    <button
+                      className="admin-primary-button"
+                      type="button"
+                      onClick={() => { const draft = calendarDetail.item; setCalendarDetail(null); setApprovalConflicts([]); setReviewSchedule(draft) }}
+                    >
+                      Review timetable
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
+          </section>
+        </div>
+      )}
+
+      {reviewSchedule && (
+        <div className="admin-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setReviewSchedule(null) }}>
+          <section className="admin-modal schedule-detail-modal" role="dialog" aria-modal="true" aria-labelledby="schedule-detail-heading">
+            <div className="admin-modal-heading"><div><p className="admin-kicker">DRAFT TIMETABLE</p><h2 id="schedule-detail-heading">{reviewSchedule.subject}</h2></div><button type="button" className="admin-modal-close" aria-label="Close dialog" onClick={() => setReviewSchedule(null)}>×</button></div>
+            <dl className="schedule-detail-list">
+              <div><dt>Course code</dt><dd>{reviewSchedule.code}</dd></div>
+              <div><dt>Day</dt><dd>{reviewSchedule.day}</dd></div>
+              <div><dt>Time</dt><dd>{reviewSchedule.start} – {reviewSchedule.end}</dd></div>
+              <div><dt>Faculty</dt><dd>{reviewSchedule.faculty}</dd></div>
+              <div><dt>Room</dt><dd>{reviewSchedule.room}</dd></div>
+              <div><dt>Department</dt><dd>{reviewSchedule.department}</dd></div>
+              <div><dt>Student group</dt><dd>{reviewSchedule.group || 'Not set'}</dd></div>
+              <div><dt>Status</dt><dd><span className={`status-pill status-${reviewSchedule.status.toLowerCase().replaceAll(' ', '-')}`}>{reviewSchedule.status}</span></dd></div>
+            </dl>
+            {reviewSchedule.rejectionReason && <p className="approval-review-note">Rejection reason: {reviewSchedule.rejectionReason}</p>}
+            {approvalConflicts.length > 0 && <ul className="schedule-conflict-list" role="alert">{approvalConflicts.map((item, index) => <li key={`${item.type}-${item.entryId ?? index}`}><strong>{item.type.replaceAll('_', ' ')}</strong><span>{item.message}</span></li>)}</ul>}
+            <div className="admin-modal-actions">
+              <button className="admin-secondary-button" type="button" onClick={() => setReviewSchedule(null)}>Close</button>
+              <button className="admin-primary-button" type="button" onClick={approveReviewedSchedule}>Approve timetable</button>
+            </div>
           </section>
         </div>
       )}

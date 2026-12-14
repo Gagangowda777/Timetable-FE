@@ -1055,28 +1055,9 @@
   transition: box-shadow 0.16s ease;
 }
 
-.admin-metrics article.is-interactive::after {
-  content: '';
-  position: absolute;
-  right: 25px;
-  bottom: 0;
-  left: 25px;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
-  background: var(--primary);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.18s ease;
-}
-
 .admin-metrics article.is-interactive:hover,
 .admin-metrics article.is-interactive:focus-visible {
   box-shadow: inset 0 0 0 1px rgba(45, 99, 233, 0.18);
-}
-
-.admin-metrics article.is-interactive:hover::after,
-.admin-metrics article.is-interactive:focus-visible::after {
-  transform: scaleX(1);
 }
 
 .admin-metrics article.is-interactive:focus-visible {
@@ -2074,5 +2055,723 @@
   .slot-card-grid {
     grid-template-columns: minmax(0, 1fr);
     padding: 12px;
+  }
+}
+
+/* Schedule table: serial number column, draft review button, detail dialog. */
+.schedule-index-heading,
+.schedule-index {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.schedule-index {
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}
+
+.schedule-status-cell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.schedule-review-button {
+  padding: 4px 11px;
+  border: 1px solid rgba(45, 99, 233, 0.35);
+  border-radius: 3px;
+  background: #ffffff;
+  color: #2d63e9;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.schedule-review-button:hover {
+  background: #2d63e9;
+  color: #ffffff;
+}
+
+.schedule-detail-modal {
+  width: min(560px, 100%);
+}
+
+.schedule-detail-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+  margin: 4px 0 20px;
+}
+
+.schedule-detail-list > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.schedule-detail-list dt {
+  color: #94a3b8;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.schedule-detail-list dd {
+  margin: 0;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 560px) {
+  .schedule-detail-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Timetable week view: same calendar card as the student dashboard. */
+.admin-calendar {
+  padding: 22px 26px 26px;
+}
+
+.admin-calendar .calendar-weekdays,
+.admin-calendar .calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cal-cols, 5), minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-calendar .calendar-weekdays {
+  margin-bottom: 8px;
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.admin-calendar .calendar-scroll {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.admin-calendar .calendar-cell {
+  display: flex;
+  min-height: 165px;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #e6ebf3;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.admin-calendar .calendar-cell.is-today {
+  border-color: #2d63e9;
+  background: #f5f8ff;
+}
+
+.admin-calendar .cell-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.admin-calendar .cell-date {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-calendar .calendar-cell.is-today .cell-date {
+  display: inline-flex;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #2d63e9;
+  color: #ffffff;
+}
+
+.admin-calendar .cell-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.admin-calendar .cell-count {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eef4ff;
+  color: #2d63e9;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.admin-calendar .cell-events {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-calendar .event-chip {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--event-bg);
+  color: var(--event-color);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-calendar .event-chip:hover {
+  filter: brightness(0.97);
+}
+
+.admin-calendar .event-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-calendar .event-dot {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--event-color);
+}
+
+.admin-calendar .event-more {
+  width: 100%;
+  padding: 5px;
+  border-radius: 7px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+@media (max-width: 1080px) {
+  .admin-calendar .calendar-grid,
+  .admin-calendar .calendar-weekdays {
+    min-width: 820px;
+  }
+}
+
+/* Faculty availability: green when available, red when not. */
+.availability-toggle {
+  border-color: rgba(220, 38, 38, 0.3);
+  background: #fef2f2;
+  color: #b91c1c;
+  font-weight: 700;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.availability-toggle:hover {
+  background: #fee2e2;
+}
+
+.availability-toggle i {
+  background: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+.availability-toggle.is-available {
+  border-color: rgba(5, 150, 105, 0.32);
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.availability-toggle.is-available:hover {
+  background: #d1fae5;
+}
+
+.availability-toggle.is-available i {
+  background: #059669;
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+}
+
+/* Workload chips: colour by load level. */
+.status-pill.workload-normal {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+
+.status-pill.workload-high {
+  background: rgba(245, 158, 11, 0.16);
+  color: #b45309;
+}
+
+.status-pill.workload-overloaded {
+  background: rgba(239, 68, 68, 0.16);
+  color: #b91c1c;
+}
+
+.status-pill.workload-under-utilized {
+  background: rgba(59, 130, 246, 0.14);
+  color: #1d4ed8;
+}
+
+/* Approval lifecycle chips: one colour per stage. */
+.status-pill.status-draft {
+  background: #f1f5f9;
+  border: 1px dashed rgba(100, 116, 139, 0.5);
+  color: #334155;
+}
+
+.status-pill.status-awaiting-approval {
+  background: rgba(245, 158, 11, 0.16);
+  color: #b45309;
+}
+
+.status-pill.status-under-review {
+  background: rgba(99, 102, 241, 0.14);
+  color: #4338ca;
+}
+
+.status-pill.status-approved {
+  background: rgba(16, 185, 129, 0.16);
+  color: #047857;
+}
+
+.status-pill.status-published {
+  background: rgba(29, 78, 216, 0.12);
+  color: #1d4ed8;
+}
+
+.status-pill.status-rejected {
+  background: rgba(239, 68, 68, 0.16);
+  color: #b91c1c;
+}
+
+.status-pill.status-returned-for-changes {
+  background: rgba(245, 158, 11, 0.16);
+  color: #b45309;
+}
+
+/* Conflict status pill and resolve button. */
+.conflict-status {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.conflict-status.is-open {
+  background: rgba(239, 68, 68, 0.16);
+  color: #b91c1c;
+}
+
+.conflict-status.is-resolved {
+  background: rgba(16, 185, 129, 0.16);
+  color: #047857;
+}
+
+.conflict-row.is-resolved .conflict-indicator {
+  background: #10b981;
+}
+
+.conflict-row .admin-secondary-button {
+  border-color: rgba(45, 99, 233, 0.4);
+  color: #2d63e9;
+  font-weight: 700;
+}
+
+.conflict-row .admin-secondary-button:hover {
+  background: #2d63e9;
+  color: #ffffff;
+}
+
+/* Approvals: submit button in the same blue as approve. */
+.approval-submit-button {
+  border-color: transparent;
+}
+
+/* Keep the conflict pill colour above the muted text rule of the row. */
+.conflict-row .conflict-title .conflict-status.is-open {
+  color: #b91c1c;
+}
+
+.conflict-row .conflict-title .conflict-status.is-resolved {
+  color: #047857;
+}
+
+.conflict-row .conflict-title .conflict-status {
+  background-clip: padding-box;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Search sits at the far left of the toolbar; the day chips stay on the right. */
+.schedule-toolbar-controls {
+  margin-left: 0;
+  margin-right: auto;
+}
+
+/* Search box: about 10% bigger. */
+.schedule-search {
+  width: min(264px, 100%);
+  min-height: 37px;
+  padding: 0 12px;
+  font-size: 0.8rem;
+}
+
+.schedule-search {
+  width: 264px;
+  max-width: 100%;
+  flex: 0 0 auto;
+}
+
+/* Review button next to the Draft chip: soft blue pill. */
+.schedule-status-cell {
+  gap: 10px;
+}
+
+.schedule-review-button {
+  padding: 5px 13px;
+  border: 0;
+  border-radius: 999px;
+  background: #eef4ff;
+  color: #2d63e9;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  line-height: 1.4;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(45, 99, 233, 0.14);
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.schedule-review-button:hover {
+  background: #2d63e9;
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(45, 99, 233, 1);
+}
+
+.schedule-review-button:focus-visible {
+  outline: 2px solid rgba(45, 99, 233, 0.55);
+  outline-offset: 2px;
+}
+
+/* Week calendar: clickable day header and the shared detail pop-up. */
+.admin-calendar .cell-head {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-calendar .cell-add {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.admin-calendar .cell-head:hover .cell-add {
+  border-color: #2d63e9;
+  background: #2d63e9;
+  color: #ffffff;
+}
+
+.admin-calendar button.event-more {
+  border: 0;
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-calendar button.event-more:hover {
+  background: #e2e8f0;
+}
+
+.admin-calendar-popup {
+  position: relative;
+  width: min(560px, 100%);
+}
+
+.admin-calendar-popup h2 {
+  margin: 6px 0 0;
+  color: #0f172a;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.admin-calendar-popup .admin-modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+
+.admin-popup-sub {
+  margin: 6px 0 18px;
+  color: #64748b;
+  font-size: 12.5px;
+}
+
+.admin-popup-class-list {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.admin-popup-class-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid #e6ebf3;
+  border-radius: 12px;
+  background: #ffffff;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.admin-popup-class-row:hover {
+  border-color: rgba(45, 99, 233, 0.35);
+  background: #f6f9ff;
+}
+
+.admin-popup-time {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #eef4ff;
+  color: #2d63e9;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.admin-popup-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.admin-popup-copy strong {
+  overflow: hidden;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-popup-copy small {
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.admin-popup-room {
+  flex: 0 0 auto;
+  color: #64748b;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.admin-calendar-popup .admin-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.admin-calendar-popup .admin-modal-actions .admin-secondary-button {
+  border: 1px solid rgba(148, 163, 184, 0.5);
+  border-radius: 8px;
+  padding: 8px 16px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-calendar-popup .admin-modal-actions .admin-secondary-button:hover {
+  border-color: rgba(45, 99, 233, 0.5);
+  color: #2d63e9;
+}
+
+.admin-calendar-popup .admin-modal-actions .admin-primary-button {
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Availability pill: keep the label inside the coloured background. */
+.availability-toggle {
+  min-width: 108px;
+  min-height: 32px;
+  padding: 0 14px !important;
+  gap: 8px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.availability-toggle i {
+  flex: 0 0 auto;
+}
+
+/* Push the Review button a little further right inside the status cell. */
+.schedule-status-cell .schedule-review-button {
+  margin-left: auto;
+}
+
+/* Faculty requests: the change and leave tables share one style. */
+.admin-panel-heading:has(.request-count) {
+  align-items: center;
+}
+
+.request-count {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.14);
+  color: #b45309;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.request-count.is-empty {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.change-request-table {
+  min-width: 900px;
+}
+
+.change-request-table th,
+.change-request-table td {
+  vertical-align: middle;
+}
+
+.change-request-table th:last-child,
+.change-request-table td:last-child {
+  padding-left: 0.6rem;
+  text-align: right;
+}
+
+.change-request-table td:last-child {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.change-request-table td.change-request-copy {
+  color: #475569;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.change-request-table tbody tr:hover td {
+  background: #f8fafc;
+}
+
+.change-request-table .request-status {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+}
+
+.change-request-table .request-review-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 0;
+}
+
+.change-request-table .request-review-actions button {
+  min-width: 70px;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.12);
+  color: #047857;
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.change-request-table .request-review-actions button:hover {
+  background: rgba(16, 185, 129, 0.2);
+}
+
+.change-request-table .request-review-actions button:last-child {
+  background: rgba(239, 68, 68, 0.1);
+  color: #b91c1c;
+}
+
+.change-request-table .request-review-actions button:last-child:hover {
+  background: rgba(239, 68, 68, 0.18);
+}
+
+.change-request-table .request-review-actions button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Phones: the pending count stacks under the panel title. */
+@media (max-width: 720px) {
+  .admin-panel-heading:has(.request-count) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
   }
 }

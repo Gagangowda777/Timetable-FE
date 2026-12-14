@@ -20,6 +20,10 @@ export function clearAuthToken() {
   localStorage.removeItem(TOKEN_KEY)
 }
 
+// Requests that are already running, so the same GET is not sent twice at the
+// same time (for example when React mounts an effect twice in development).
+const inFlightRequests = new Map()
+
 export async function apiRequest(path, { method = 'GET', body } = {}) {
   const headers = new Headers()
   const token = getAuthToken()
@@ -30,21 +34,34 @@ export async function apiRequest(path, { method = 'GET', body } = {}) {
     ? path
     : `${API_BASE_URL}/api${path.startsWith('/') ? '' : '/'}${path}`
 
-  const response = await fetch(url, {
-    method,
-    headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
-  })
-  const result = await response.json().catch(() => ({}))
-  if (!response.ok) {
-    const error = new Error(result.message || result.error || 'The request could not be completed.')
-    if (result.conflict) {
-      error.conflict = result
-      error.type = result.type
+  const shareable = method === 'GET' && body === undefined
+  const key = `${url}|${token || ''}`
+  if (shareable && inFlightRequests.has(key)) return inFlightRequests.get(key)
+
+  const request = (async () => {
+    const response = await fetch(url, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+    const result = await response.json().catch(() => ({}))
+    if (!response.ok) {
+      const error = new Error(result.message || result.error || 'The request could not be completed.')
+      if (result.conflict) {
+        error.conflict = result
+        error.type = result.type
+      }
+      if (Array.isArray(result.conflicts)) error.conflicts = result.conflicts
+      if (typeof result.valid === 'boolean') error.validation = result
+      throw error
     }
-    if (Array.isArray(result.conflicts)) error.conflicts = result.conflicts
-    if (typeof result.valid === 'boolean') error.validation = result
-    throw error
+    return result
+  })()
+
+  if (shareable) {
+    inFlightRequests.set(key, request)
+    const clear = () => inFlightRequests.delete(key)
+    request.then(clear, clear)
   }
-  return result
+  return request
 }

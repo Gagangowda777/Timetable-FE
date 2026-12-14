@@ -150,6 +150,7 @@ const navigationItems = [
 
 function SuperAdminDashboardPage({ session, onSignOut }) {
   const [activeView, setActiveView] = useState('overview')
+  const [sidebarOpen, setSidebarOpen] = useState(true)
   const [records, setRecords] = useState(emptyRecords)
   const [auditLog, setAuditLog] = useState([])
   const [systemSettings, setSystemSettings] = useState(null)
@@ -547,19 +548,24 @@ function SuperAdminDashboardPage({ session, onSignOut }) {
 
   const activeDefinition = entityDefinitions[activeView]
 
+  // Stay blank while the workspace loads: no loading text.
   if (loading) {
-    return <main className="dashboard-page super-admin-page"><div className="super-dashboard-content" role="status">Loading system workspace...</div></main>
+    return null
   }
 
   return (
-    <main className="dashboard-page super-admin-page">
+    <main className={`dashboard-page super-admin-page${sidebarOpen ? '' : ' is-sidebar-collapsed'}`}>
       <header className="dashboard-header">
+        <button className="sidebar-toggle" type="button" aria-label="Hide menu" aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(false)}><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></button>
         <a className="dashboard-brand" href="#super-admin-dashboard"><span>Timetable Allocation<br />&amp; Management</span></a>
+        <nav className="super-tabs" aria-label="System administration sections">{navigationItems.map(([id, label]) => <button type="button" key={id} className={activeView === id ? 'is-active' : ''} aria-current={activeView === id ? 'page' : undefined} onClick={() => { setActiveView(id); setSearch(''); setSubjectFilters({ academicYearId: '', departmentId: '', programId: '', batchId: '', semesterId: '', type: '' }); setNotice('') }}>{label}</button>)}</nav>
         <div className="dashboard-account"><div className="account-copy"><span>Super Admin</span><strong>{session.identity}</strong></div><button className="sign-out-button" type="button" onClick={onSignOut}>Sign out</button></div>
       </header>
+
+      {!sidebarOpen && <button className="sidebar-reopen" type="button" aria-label="Show menu" onClick={() => setSidebarOpen(true)}><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></button>}
+
       <div className="super-dashboard-content" id="super-admin-dashboard">
         <section className="super-welcome"><div><p className="super-kicker">SYSTEM CONTROL CENTER</p><h1>Institution overview</h1><p>Manage campus operations, access, and system-wide activity.</p></div><span className="super-admin-badge">SUPER ADMIN</span></section>
-        <nav className="super-tabs" aria-label="System administration sections">{navigationItems.map(([id, label]) => <button type="button" key={id} className={activeView === id ? 'is-active' : ''} aria-current={activeView === id ? 'page' : undefined} onClick={() => { setActiveView(id); setSearch(''); setSubjectFilters({ academicYearId: '', departmentId: '', programId: '', batchId: '', semesterId: '', type: '' }); setNotice('') }}>{label}</button>)}</nav>
         {notice && <p className="super-notice" role="status">{notice}</p>}
         {activeView === 'overview' && renderOverview()}
         {activeDefinition && renderEntityManager(activeView)}

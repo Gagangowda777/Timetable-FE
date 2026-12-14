@@ -108,7 +108,7 @@ body:has(.dashboard-page) .bg-orb {
   color: #fff;
   background: var(--primary);
   box-shadow: 0 7px 12px rgba(37, 99, 235, 0.25);
-  content: 'U';
+  content: var(--avatar-initial, 'U');
   font-size: 19px;
   font-weight: 800;
 }

@@ -408,13 +408,6 @@
   font-size: 0.68rem;
 }
 
-.class-color-bar {
-  width: 0.28rem;
-  height: 3.3rem;
-  border-radius: 999px;
-  background: linear-gradient(180deg, var(--primary), var(--secondary));
-}
-
 .class-title-row {
   display: flex;
   align-items: baseline;
@@ -1625,4 +1618,1573 @@
 .dashboard-error p {
   margin: 0 0 1.25rem;
   color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------------------------
+   Dashboard sidebar: 300px wide (was 350px), collapsible, plus subject colours
+   and a cleaner today card. These rules must beat ReferenceDashboard.css.
+   --------------------------------------------------------------------------- */
+.dashboard-page .dashboard-header {
+  width: 300px !important;
+  transition: transform 0.24s ease;
+}
+
+.dashboard-page.is-sidebar-collapsed .dashboard-header {
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+
+body .dashboard-page .dashboard-content {
+  margin-left: 300px !important;
+  transition: margin-left 0.24s ease;
+}
+
+body .dashboard-page.is-sidebar-collapsed .dashboard-content {
+  margin-left: 0 !important;
+}
+
+.dashboard-page .timetable-tabs {
+  position: absolute;
+  top: 253px;
+  left: 18px;
+  width: 264px;
+}
+
+.dashboard-page .dashboard-header .sign-out-button {
+  width: 250px !important;
+}
+
+.sidebar-toggle,
+.sidebar-reopen {
+  display: inline-flex;
+  width: 2.2rem;
+  height: 2.2rem;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 0.5rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 9px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.sidebar-toggle {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 22;
+}
+
+.sidebar-toggle span,
+.sidebar-reopen span {
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--text-main);
+}
+
+.sidebar-toggle:hover,
+.sidebar-reopen:hover {
+  background: #f1f5f9;
+  transform: none;
+}
+
+.sidebar-reopen {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 30;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+}
+
+/* One colour dot per subject, no coloured rule on the cards. */
+.subject-dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+}
+
+.dashboard-page .today-class {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.95rem 1.15rem;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.dashboard-page .class-time {
+  display: flex;
+  min-width: 4.4rem;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.dashboard-page .class-time strong {
+  font-size: 0.95rem;
+}
+
+.dashboard-page .class-time span {
+  font-size: 0.72rem;
+}
+
+.dashboard-page .class-title-row {
+  align-items: center;
+}
+
+.dashboard-page .class-title-row .class-code {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.dashboard-page .class-status {
+  display: inline-flex;
+  align-self: center;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.6rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.dashboard-page .class-status.is-upcoming {
+  background: rgba(37, 99, 235, 0.1);
+  color: var(--primary);
+}
+
+.dashboard-page .class-status.is-progress {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+
+.dashboard-page .class-status.is-done {
+  background: rgba(100, 116, 139, 0.12);
+  color: #64748b;
+}
+
+.week-day-classes .week-class,
+.week-day-classes .week-class-btn,
+.week-day-classes .week-class:nth-child(even),
+.week-day-classes .week-class-btn:nth-child(even) {
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  border-left: 0 !important;
+  border-radius: 10px !important;
+  background: #ffffff !important;
+}
+
+.week-day-classes .week-class strong,
+.week-day-classes .week-class-btn strong {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+@media (max-width: 720px) {
+  .dashboard-page .dashboard-header {
+    width: 100% !important;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  body .dashboard-page .dashboard-content {
+    margin-left: 0 !important;
+  }
+
+  .dashboard-page .timetable-tabs {
+    position: static;
+    width: auto;
+  }
+
+  .sidebar-toggle {
+    top: 24px;
+    left: auto;
+    right: 14px;
+  }
+
+  .dashboard-page .today-class {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .dashboard-page .class-status {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   WEEKLY OVERVIEW: month-style calendar grid with subject chips
+   --------------------------------------------------------------------------- */
+.week-section .calendar-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.calendar-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.calendar-title h2 {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+  letter-spacing: -0.02em;
+}
+
+.calendar-count {
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.calendar-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.calendar-nav button {
+  display: inline-flex;
+  min-width: 2.4rem;
+  height: 2.4rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.8rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 9px;
+  background: #ffffff;
+  color: var(--text-main);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calendar-nav .today-button {
+  font-size: 0.8rem;
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.55rem;
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.calendar-scroll {
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 1080px) {
+  .calendar-grid,
+  .calendar-weekdays {
+    min-width: 860px;
+  }
+}
+
+.calendar-cell {
+  display: flex;
+  min-height: 9.5rem;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.6rem;
+  border: 1px solid #e6ebf3;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.calendar-cell.is-today {
+  border-color: var(--primary);
+  background: #f5f8ff;
+}
+
+.cell-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.cell-date {
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.calendar-cell.is-today .cell-date {
+  display: inline-flex;
+  width: 1.65rem;
+  height: 1.65rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.cell-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.cell-count {
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: #eef4ff;
+  color: var(--primary);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.cell-add {
+  display: inline-flex;
+  width: 1.25rem;
+  height: 1.25rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--primary);
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cell-events {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.event-chip {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem;
+  padding: 0.3rem 0.45rem;
+  border: 0;
+  border-radius: 7px;
+  background: var(--event-bg);
+  color: var(--event-color);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.event-chip:hover {
+  filter: brightness(0.97);
+  transform: none;
+}
+
+.event-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.event-time {
+  font-weight: 500;
+  opacity: 0.75;
+}
+
+.event-dot {
+  flex: 0 0 auto;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--event-color);
+}
+
+.event-more {
+  width: 100%;
+  padding: 0.25rem;
+  border: 0;
+  border-radius: 7px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ---------------------------------------------------------------------------
+   Admin and super admin dashboards: the same 300px collapsible sidebar.
+   --------------------------------------------------------------------------- */
+.admin-dashboard-page .dashboard-header,
+.super-admin-page .dashboard-header {
+  width: 300px !important;
+  transition: transform 0.24s ease;
+}
+
+.admin-dashboard-page.is-sidebar-collapsed .dashboard-header,
+.super-admin-page.is-sidebar-collapsed .dashboard-header {
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+
+.admin-dashboard-page .admin-tabs,
+.super-admin-page .super-tabs {
+  width: 264px;
+}
+
+.dashboard-page.admin-dashboard-page .dashboard-header .sign-out-button,
+.dashboard-page.super-admin-page .dashboard-header .sign-out-button {
+  width: 250px !important;
+}
+
+body .admin-dashboard-page .admin-dashboard-content,
+body .super-admin-page .super-dashboard-content {
+  margin-left: 300px !important;
+  transition: margin-left 0.24s ease;
+}
+
+body .admin-dashboard-page.is-sidebar-collapsed .admin-dashboard-content,
+body .super-admin-page.is-sidebar-collapsed .super-dashboard-content {
+  margin-left: 0 !important;
+}
+
+@media (max-width: 720px) {
+  .admin-dashboard-page .dashboard-header,
+  .super-admin-page .dashboard-header {
+    width: 100% !important;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  body .admin-dashboard-page .admin-dashboard-content,
+  body .super-admin-page .super-dashboard-content {
+    margin-left: 0 !important;
+  }
+
+  .admin-dashboard-page .admin-tabs,
+  .super-admin-page .super-tabs {
+    width: auto;
+  }
+}
+
+/* Small screens: the sidebar becomes a normal header with a wrapped menu. */
+@media (max-width: 720px) {
+  .dashboard-page .dashboard-header,
+  .admin-dashboard-page .dashboard-header,
+  .super-admin-page .dashboard-header {
+    width: 100% !important;
+    height: auto;
+    min-height: 0 !important;
+    padding: 145px 18px 18px !important;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .dashboard-page .dashboard-header .sign-out-button,
+  .dashboard-page.admin-dashboard-page .dashboard-header .sign-out-button,
+  .dashboard-page.super-admin-page .dashboard-header .sign-out-button {
+    width: auto !important;
+    min-width: 0;
+    padding: 0 14px;
+  }
+
+  .sidebar-toggle {
+    top: 22px;
+    right: 14px;
+    left: auto;
+  }
+
+  .dashboard-page .timetable-tabs,
+  .admin-dashboard-page .admin-tabs,
+  .super-admin-page .super-tabs {
+    position: static;
+    width: auto;
+    max-height: none;
+    flex-flow: row wrap;
+    gap: 6px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible;
+  }
+
+  .dashboard-page .timetable-tabs button,
+  .admin-dashboard-page .admin-tabs button,
+  .super-admin-page .super-tabs button {
+    width: auto;
+    min-height: 38px !important;
+    padding: 0 12px !important;
+    font-size: 13px !important;
+  }
+}
+
+@media (max-width: 720px) {
+  .dashboard-page .account-copy {
+    padding-right: 96px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Faculty request forms: clean card, two-column fields, clear submit button.
+   --------------------------------------------------------------------------- */
+.dashboard-content .faculty-change-section {
+  max-width: 760px !important;
+  margin: 0 auto 24px !important;
+  padding: 0 !important;
+  border: 1px solid #e6ebf3 !important;
+  border-radius: 16px !important;
+  background: #ffffff !important;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06) !important;
+  overflow: hidden;
+}
+
+.dashboard-content .faculty-change-section > .section-heading {
+  margin: 0 !important;
+  padding: 22px 26px 16px !important;
+  border-bottom: 1px solid #eef2f7 !important;
+  background: #ffffff !important;
+}
+
+.dashboard-content .faculty-change-section .section-kicker {
+  color: var(--primary) !important;
+  font-size: 0.66rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.12em !important;
+}
+
+.dashboard-content .faculty-change-section .section-heading h2 {
+  margin: 6px 0 0 !important;
+  color: var(--text-main) !important;
+  font-size: 1.4rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.25 !important;
+}
+
+.dashboard-content .faculty-change-form,
+.dashboard-content .faculty-leave-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 22px 26px 24px;
+}
+
+.dashboard-content .faculty-change-form label,
+.dashboard-content .faculty-leave-form label {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.dashboard-content .faculty-change-form label:focus-within,
+.dashboard-content .faculty-leave-form label:focus-within {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.dashboard-content .faculty-change-form label:has(textarea),
+.dashboard-content .faculty-leave-form label:has(textarea) {
+  grid-column: 1 / -1;
+}
+
+.request-field-label {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.request-required {
+  margin-left: 3px;
+  color: var(--danger);
+}
+
+.dashboard-content .faculty-change-form select,
+.dashboard-content .faculty-change-form textarea,
+.dashboard-content .faculty-leave-form select,
+.dashboard-content .faculty-leave-form input,
+.dashboard-content .faculty-leave-form textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 13px;
+  border: 1px solid #dfe6f0 !important;
+  border-radius: 10px !important;
+  background: #fbfdff !important;
+  color: var(--text-main) !important;
+  box-shadow: none !important;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.dashboard-content .faculty-change-form select:focus,
+.dashboard-content .faculty-change-form textarea:focus,
+.dashboard-content .faculty-leave-form select:focus,
+.dashboard-content .faculty-leave-form input:focus,
+.dashboard-content .faculty-leave-form textarea:focus {
+  outline: none;
+  border-color: var(--primary) !important;
+  background: #ffffff !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.13) !important;
+}
+
+.dashboard-content .faculty-change-form textarea,
+.dashboard-content .faculty-leave-form textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.dashboard-content .faculty-change-form > button,
+.dashboard-content .faculty-leave-form > button {
+  grid-column: 1 / -1;
+  justify-self: stretch;
+  min-height: 46px;
+  margin-top: 2px;
+  padding: 0 20px;
+  border: 0 !important;
+  border-radius: 10px;
+  color: #ffffff !important;
+  background: var(--primary) !important;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.2);
+}
+
+.dashboard-content .faculty-change-form > button:hover:not(:disabled),
+.dashboard-content .faculty-leave-form > button:hover:not(:disabled) {
+  background: var(--primary-hover) !important;
+}
+
+.dashboard-content .faculty-change-form > button:disabled,
+.dashboard-content .faculty-leave-form > button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.dashboard-content .faculty-change-section > .notification-error,
+.dashboard-content .faculty-change-section > .change-request-notice {
+  margin: 0 !important;
+  padding: 12px 26px 0 !important;
+  text-align: left;
+}
+
+.dashboard-content .faculty-request-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 26px 24px !important;
+}
+
+.dashboard-content .faculty-request-list h3 {
+  margin: 6px 0 2px;
+  color: var(--text-main);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.dashboard-content .faculty-request-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid #eef2f7 !important;
+  border-radius: 12px;
+  background: #fbfdff !important;
+}
+
+.dashboard-content .faculty-request-item strong {
+  color: var(--text-main);
+  font-size: 0.88rem;
+}
+
+.dashboard-content .faculty-request-item p {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+.dashboard-content .faculty-request-item small {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-subtle);
+  font-size: 0.72rem;
+}
+
+@media (max-width: 720px) {
+  .dashboard-content .faculty-change-form,
+  .dashboard-content .faculty-leave-form {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+
+  .dashboard-content .faculty-change-section > .section-heading {
+    padding: 18px 18px 14px !important;
+  }
+
+  .dashboard-content .faculty-request-list {
+    padding: 0 18px 18px !important;
+  }
+}
+
+.dashboard-content .faculty-change-form label:has(select),
+.dashboard-content .faculty-leave-form label:has(select) {
+  grid-column: 1 / -1;
+}
+
+/* Sidebar collapse button: round arrow on the sidebar edge, between the
+   brand and the account block. */
+.sidebar-toggle,
+.sidebar-reopen {
+  display: grid;
+  width: 1.7rem;
+  height: 1.7rem;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #475569;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+  z-index: 30;
+}
+
+.sidebar-toggle {
+  position: absolute;
+  top: 116px;
+  right: -0.85rem;
+  left: auto;
+}
+
+.sidebar-reopen {
+  position: fixed;
+  top: 116px;
+  left: 0.85rem;
+}
+
+.sidebar-toggle:hover,
+.sidebar-reopen:hover {
+  background: #f1f5f9;
+  color: #2563eb;
+  transform: none;
+}
+
+@media (max-width: 720px) {
+  .sidebar-toggle {
+    top: 20px;
+    right: 14px;
+  }
+
+  .sidebar-reopen {
+    top: 20px;
+    left: 14px;
+  }
+}
+
+/* Class / day details open as a normal centred dialog, not a bottom sheet. */
+.detail-overlay {
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 1.5rem;
+}
+
+.detail-panel {
+  width: min(520px, 100%) !important;
+  max-height: 85svh;
+  padding: 2rem 1.9rem 2rem !important;
+  border-radius: 20px !important;
+  box-shadow: 0 30px 70px rgba(15, 23, 42, 0.28) !important;
+  animation: panel-pop 0.2s ease-out !important;
+}
+
+@keyframes panel-pop {
+  from { transform: scale(0.96); opacity: 0; }
+  to   { transform: scale(1);    opacity: 1; }
+}
+
+@media (max-width: 720px) {
+  .detail-overlay {
+    padding: 1rem;
+  }
+
+  .detail-panel {
+    width: 100% !important;
+    padding: 1.6rem 1.3rem 1.4rem !important;
+    border-radius: 16px !important;
+  }
+}
+
+/* Loading state: keep the page shell and show placeholder cards. */
+.dashboard-loading {
+  max-width: 760px;
+  padding-top: 0.5rem;
+}
+
+.dashboard-loading-title {
+  margin: 0 0 1rem;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.skeleton-stack {
+  display: grid;
+  gap: 12px;
+}
+
+.skeleton-block {
+  display: block;
+  height: 92px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #eef2f8 25%, #f8fafd 37%, #eef2f8 63%);
+  background-size: 400% 100%;
+  animation: skeleton-shimmer 1.3s ease-in-out infinite;
+}
+
+.skeleton-stack .skeleton-block:first-child {
+  height: 74px;
+}
+
+@keyframes skeleton-shimmer {
+  from { background-position: 100% 0; }
+  to   { background-position: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block {
+    animation: none;
+  }
+}
+
+/* Daily hours: one small bar card per weekday. */
+.daily-hours-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.day-hour-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px 8px;
+  border: 1px solid #eef2f8;
+  border-radius: 12px;
+  background: #fbfdff;
+}
+
+.day-hour-name {
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.day-hour-bar {
+  display: flex;
+  width: 100%;
+  height: 52px;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.day-hour-bar i {
+  display: block;
+  width: 12px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #93c5fd, #2563eb);
+}
+
+.day-hour-card:not(.has-hours) .day-hour-bar {
+  align-items: center;
+}
+
+.day-hour-card:not(.has-hours) .day-hour-bar i {
+  height: 0 !important;
+  box-shadow: inset 0 0 0 1px #e2e8f0;
+}
+
+.day-hour-value {
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.day-hour-value span {
+  margin-left: 1px;
+  color: #94a3b8;
+  font-size: 9px;
+}
+
+.day-hour-card:not(.has-hours) .day-hour-value {
+  color: #94a3b8;
+}
+
+@media (max-width: 720px) {
+  .daily-hours-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Status chip: almost square corners, colour per state. */
+.dashboard-page .today-class .class-status {
+  border-radius: 5px !important;
+  padding: 0.3rem 0.6rem;
+  font-weight: 800;
+}
+
+.dashboard-page .today-class .class-status.is-done {
+  background: rgba(16, 185, 129, 0.14) !important;
+  color: #047857 !important;
+}
+
+.dashboard-page .today-class .class-status.is-upcoming {
+  background: rgba(245, 158, 11, 0.16) !important;
+  color: #b45309 !important;
+}
+
+.dashboard-page .today-class .class-status.is-progress {
+  background: rgba(37, 99, 235, 0.12) !important;
+  color: #1d4ed8 !important;
+}
+
+/* Day overview list: give the time chip room so the text is not squeezed. */
+.detail-class-item {
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.3rem 0.9rem;
+  padding: 0.9rem 1rem;
+}
+
+.detail-class-time {
+  padding: 0.5rem 0.7rem;
+  border-radius: 9px;
+  font-size: 0.7rem;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.detail-class-item {
+  gap: 0.35rem 1rem;
+  padding: 1rem 1.1rem;
+}
+
+.detail-class-time {
+  min-width: 6.4rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 10px;
+  font-size: 0.74rem;
+}
+
+.detail-class-time {
+  min-width: 6.8rem;
+  padding: 0.7rem 1rem;
+  font-size: 0.76rem;
+  letter-spacing: 0.01em;
+}
+
+/* Page header: badge eyebrow, strong title, chips for class and section. */
+.dashboard-welcome {
+  padding: 0 0 20px !important;
+}
+
+.dashboard-welcome .dashboard-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 !important;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #eaf1ff;
+  color: #2563eb !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+}
+
+.dashboard-welcome .dashboard-eyebrow span {
+  color: #93b4f8;
+}
+
+.dashboard-welcome h1 {
+  margin: 14px 0 6px !important;
+  color: #0f172a !important;
+  font-size: clamp(1.8rem, 3vw, 2.35rem) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.03em !important;
+  line-height: 1.1 !important;
+}
+
+.dashboard-welcome .dashboard-date {
+  margin: 0 !important;
+  color: #64748b !important;
+  font-size: 13.5px !important;
+  font-weight: 500;
+}
+
+.dashboard-welcome .dashboard-cohort {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0 0 !important;
+}
+
+.cohort-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 13px;
+  border: 1px solid #e6ebf3;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.cohort-chip small {
+  color: #94a3b8;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+/* Timetable alerts: three rows fit, the rest scroll. */
+.notification-list.is-scrollable {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.notification-list.is-scrollable::-webkit-scrollbar {
+  width: 6px;
+}
+
+.notification-list.is-scrollable::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: #cbd5e1;
+}
+
+.notification-scroll-hint {
+  margin: 8px 0 0;
+  color: var(--dashboard-muted, #94a3b8);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+/* Faculty daily hours: soft panel with a total and rounded bars. */
+.faculty-daily-workload {
+  margin-top: 14px;
+  padding: 22px 24px 18px;
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 18px;
+  background: #f4f6fb;
+}
+
+.daily-hours-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.daily-hours-head .daily-hours-label {
+  display: block;
+  margin: 0;
+  color: #64748b;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.daily-hours-total {
+  color: #0f172a;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.daily-hours-total small {
+  margin-left: 2px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.daily-hours-grid {
+  margin-top: 0;
+  gap: 12px;
+  align-items: end;
+}
+
+.day-hour-card {
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.day-hour-card .day-hour-bar {
+  width: 100%;
+  height: 96px;
+  align-items: flex-end;
+}
+
+.day-hour-card .day-hour-bar i {
+  width: min(100%, 40px);
+  border-radius: 9px;
+  background: #2f6bff;
+  box-shadow: none;
+}
+
+.day-hour-card:not(.has-hours) .day-hour-bar {
+  align-items: flex-end;
+}
+
+.day-hour-card:not(.has-hours) .day-hour-bar i {
+  height: 6px !important;
+  background: #dbe3f1;
+  box-shadow: none;
+}
+
+.day-hour-card .day-hour-name {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Let the daily hours panel use the full width of the workload card. */
+.faculty-workload .faculty-daily-workload {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+.faculty-workload .daily-hours-grid {
+  gap: 14px;
+}
+
+.faculty-workload .day-hour-card .day-hour-bar i {
+  width: min(100%, 46px);
+  border-radius: 10px;
+}
+
+.faculty-workload .day-hour-card .day-hour-bar i {
+  width: min(100%, 52px);
+  border-radius: 11px;
+}
+
+/* Phones: keep the account row inside the header and drop the long email. */
+@media (max-width: 720px) {
+  .dashboard-page .account-copy,
+  .admin-dashboard-page .account-copy,
+  .super-admin-page .account-copy {
+    display: none;
+  }
+
+  .dashboard-page .dashboard-account,
+  .admin-dashboard-page .dashboard-account,
+  .super-admin-page .dashboard-account {
+    width: auto !important;
+    margin-left: auto;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  .dashboard-page .dashboard-header,
+  .admin-dashboard-page .dashboard-header,
+  .super-admin-page .dashboard-header {
+    overflow-x: clip;
+  }
+}
+
+@media (max-width: 720px) {
+  .dashboard-page .dashboard-header .account-copy {
+    display: none !important;
+  }
+}
+
+@media (max-width: 720px) {
+  .dashboard-page .dashboard-account::before {
+    display: none !important;
+  }
+}
+
+/* Phones: the top padding only needs to clear the brand row. */
+@media (max-width: 720px) {
+  .dashboard-page .dashboard-header,
+  .admin-dashboard-page .dashboard-header,
+  .super-admin-page .dashboard-header {
+    padding: 78px 18px 16px !important;
+  }
+}
+
+/* Keep the seven-day chart on one row on phones. */
+@media (max-width: 720px) {
+  .faculty-workload .faculty-daily-workload {
+    padding: 18px 16px 16px;
+  }
+
+  .faculty-workload .daily-hours-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+
+  .faculty-workload .day-hour-card .day-hour-bar {
+    height: 78px;
+  }
+
+  .faculty-workload .day-hour-card .day-hour-bar i {
+    width: 100%;
+    max-width: 26px;
+    border-radius: 7px;
+  }
+
+  .faculty-workload .day-hour-card .day-hour-name {
+    font-size: 9px;
+  }
+}
+
+/* Daily hours panel: about half the size it was. */
+.faculty-workload .faculty-daily-workload {
+  padding: 12px 14px 10px;
+  margin-top: 12px;
+  border-radius: 12px;
+}
+
+.faculty-workload .daily-hours-head {
+  gap: 2px;
+  margin-bottom: 10px;
+}
+
+.faculty-workload .daily-hours-head .daily-hours-label {
+  font-size: 11px;
+}
+
+.faculty-workload .daily-hours-total {
+  font-size: 17px;
+}
+
+.faculty-workload .daily-hours-total small {
+  font-size: 12px;
+}
+
+.faculty-workload .daily-hours-grid {
+  gap: 8px !important;
+}
+
+.faculty-workload .day-hour-card {
+  gap: 5px;
+}
+
+.faculty-workload .day-hour-card .day-hour-bar {
+  height: 46px;
+}
+
+.faculty-workload .day-hour-card .day-hour-bar i {
+  width: min(100%, 22px);
+  border-radius: 6px;
+}
+
+.faculty-workload .day-hour-card:not(.has-hours) .day-hour-bar i {
+  height: 4px !important;
+}
+
+.faculty-workload .day-hour-card .day-hour-name {
+  font-size: 9.5px;
+}
+
+/* Clear space between the weekly hours and classes tiles. */
+.faculty-workload .faculty-workload-metrics {
+  gap: 14px;
+}
+
+.dashboard-page .faculty-workload .faculty-workload-metrics {
+  gap: 16px;
+}
+
+.dashboard-page .faculty-workload .faculty-workload-metrics {
+  gap: 16px !important;
+}
+
+/* Daily hours: narrower panel, no total, hours shown on hover. */
+.faculty-workload .faculty-daily-workload {
+  width: 65%;
+  max-width: 100%;
+}
+
+.faculty-workload .daily-hours-head {
+  margin-bottom: 6px;
+}
+
+.faculty-workload .daily-hours-grid {
+  padding-top: 20px;
+}
+
+.faculty-workload .day-hour-card {
+  position: relative;
+}
+
+.faculty-workload .day-hour-card::after {
+  content: attr(data-hours);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+  z-index: 2;
+}
+
+.faculty-workload .day-hour-card:hover::after,
+.faculty-workload .day-hour-card:focus-within::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (max-width: 720px) {
+  .faculty-workload .faculty-daily-workload {
+    width: 100%;
+  }
+}
+
+/* ===== Request change / leave forms: two columns on desktop ===== */
+@media (min-width: 900px) {
+  .dashboard-content .faculty-change-form,
+  .dashboard-content .faculty-leave-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+  }
+
+  .dashboard-content .faculty-change-form label:has(textarea),
+  .dashboard-content .faculty-leave-form label:has(textarea),
+  .dashboard-content .faculty-change-form > button,
+  .dashboard-content .faculty-leave-form > button {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ===== Sidebar collapse button sits on the sidebar's right border ===== */
+.sidebar-toggle {
+  right: calc(-1 * 0.85rem);
+  left: auto;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sidebar-toggle:hover {
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
+}
+
+/* Structured change choices share the form's two column grid. */
+.dashboard-content .faculty-change-form .request-structured {
+  display: contents;
+}
+
+/* When the request is only a cancellation, one select spans the row. */
+.dashboard-content .faculty-change-form .request-structured:has(> label:only-of-type) > label {
+  grid-column: 1 / -1;
+}
+
+/* New day and new time share one row on desktop. */
+@media (min-width: 900px) {
+  .dashboard-content .faculty-change-form .request-structured > label {
+    grid-column: auto;
+  }
+
+  .dashboard-content .faculty-change-form .request-structured:has(> label:only-of-type) > label {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 900px) {
+  .dashboard-content .faculty-change-form .request-structured > label:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Week / Month switch in the weekly timetable. */
+.calendar-view-toggle {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--surface-border);
+  border-radius: 9px;
+  background: #f1f5f9;
+}
+
+.calendar-view-toggle button {
+  min-width: 4.1rem;
+  height: 2rem;
+  padding: 0 0.7rem;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calendar-view-toggle button.is-active {
+  background: #ffffff;
+  color: var(--primary);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.month-grid .calendar-cell {
+  min-height: 6.2rem;
+  padding: 0.5rem;
+}
+
+.month-cell.is-outside {
+  border-style: dashed;
+  background: #fafbfd;
+}
+
+.month-cell.is-outside .cell-date {
+  color: #cbd5e1;
+}
+
+.month-grid .event-chip {
+  padding: 0.24rem 0.4rem;
+  font-size: 0.66rem;
+}
+
+@media (max-width: 1080px) {
+  .month-grid {
+    min-width: 860px;
+  }
+}
+
+@media (max-width: 640px) {
+  .calendar-view-toggle button {
+    min-width: 3.4rem;
+    padding: 0 0.55rem;
+    font-size: 0.74rem;
+  }
+}
+
+/* Stat cards sit on the page itself: no white strip in the gaps between them. */
+.dashboard-page .dashboard-stats {
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+/* Workload: daily hours on the left, the two tiles stacked on its right. */
+.faculty-workload .faculty-workload-heading {
+  grid-column: 1 / -1;
+}
+
+.faculty-workload .faculty-workload-body {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) 156px;
+  align-items: stretch;
+  gap: 16px;
+}
+
+.faculty-workload .faculty-workload-body .faculty-daily-workload {
+  width: 100%;
+  margin-top: 0;
+  height: 100%;
+}
+
+.faculty-workload .faculty-workload-body .faculty-workload-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 10px !important;
+  height: 100%;
+}
+
+.faculty-workload .faculty-workload-body .faculty-workload-metrics article {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+}
+
+.faculty-workload .faculty-workload-body .faculty-workload-metrics article strong {
+  margin-top: 4px;
+  font-size: 20px;
+}
+
+@media (max-width: 900px) {
+  .faculty-workload .faculty-workload-body {
+    grid-template-columns: 1fr;
+  }
+
+  .faculty-workload .faculty-workload-body .faculty-workload-metrics {
+    flex-direction: row;
+  }
+}
+
+/* The daily hours panel now sits in the body grid: one column, not both. */
+.faculty-workload .faculty-workload-body .faculty-daily-workload {
+  grid-column: auto;
 }
