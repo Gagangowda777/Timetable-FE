@@ -10,9 +10,8 @@ const roles = [
   { id: 'super-admin', label: 'Super admin', identity: 'Super admin email', email: 'super.admin@demo.edu' },
 ]
 
-// Development only: seeded demo password. A production build starts with empty fields.
-const DEV_PASSWORD = 'CampusDemo!2026'
-const DEV_LOGIN = import.meta.env.DEV
+// Seeded demo password. Selecting a role fills this demo account.
+const DEMO_PASSWORD = 'CampusDemo!2026'
 
 function EyeIcon() {
   return (
@@ -48,16 +47,14 @@ function LoginPage({ onLogin }) {
   const [showPassword, setShowPassword] = useState(false)
   const [notice, setNotice] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [emailValue, setEmailValue] = useState(DEV_LOGIN ? roles[0].email : '')
-  const [passwordValue, setPasswordValue] = useState(DEV_LOGIN ? DEV_PASSWORD : '')
+  const [emailValue, setEmailValue] = useState(roles[0].email)
+  const [passwordValue, setPasswordValue] = useState(DEMO_PASSWORD)
 
   function handleRoleClick(item) {
     setRole(item.id)
     setNotice('')
-    if (DEV_LOGIN) {
-      setEmailValue(item.email)
-      setPasswordValue(DEV_PASSWORD)
-    }
+    setEmailValue(item.email)
+    setPasswordValue(DEMO_PASSWORD)
   }
 
   async function handleSubmit(event) {
@@ -154,12 +151,10 @@ function LoginPage({ onLogin }) {
           <p className="form-notice" role="status" aria-live="polite">{notice}</p>
         </form>
 
-        {DEV_LOGIN && (
-          <div className="demo-access">
-            <span className="demo-access-label"><LockIcon /> Demo access</span>
-            <code className="demo-access-code">{DEV_PASSWORD}</code>
-          </div>
-        )}
+        <div className="demo-access">
+          <span className="demo-access-label"><LockIcon /> Demo access</span>
+          <code className="demo-access-code">{DEMO_PASSWORD}</code>
+        </div>
 
         <p className="login-footer">© 2026 Timetable Allocation &amp; Management</p>
       </section>
