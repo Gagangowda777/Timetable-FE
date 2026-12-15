@@ -1144,3 +1144,281 @@
     font-size: 1.4rem;
   }
 }
+
+/* ===== Alignment with the department and academic admin dashboards ===== */
+
+/* Stat cards sit on the page itself: no white strip in the gaps between them. */
+.super-admin-page .super-metrics,
+.super-admin-page .super-analytics-metrics {
+  gap: 16px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+.super-admin-page .super-metrics > article:nth-child(n),
+.super-admin-page .super-analytics-metrics > article:nth-child(n) {
+  min-height: 0 !important;
+  padding: 16px 18px !important;
+  border: 1px solid #e8eef7 !important;
+  border-radius: 12px !important;
+  background: #ffffff !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+}
+
+.super-admin-page .super-analytics-metrics article small {
+  color: #94a3b8 !important;
+  font-size: 12px !important;
+}
+
+.super-admin-page .super-overview-grid {
+  gap: 16px;
+}
+
+.super-admin-page .super-link-button {
+  white-space: nowrap;
+}
+
+/* Tables sit flush in the panel, like the admin tables. */
+.super-admin-page .super-table-scroll {
+  border: 0 !important;
+  border-top: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Toolbars share the soft band above the admin tables. */
+.super-admin-page .entity-toolbar,
+.super-admin-page .faculty-toolbar {
+  gap: 12px;
+  padding: 16px 26px !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e8eef7 !important;
+  border-radius: 0 !important;
+  background: #fafbfd !important;
+  box-shadow: none !important;
+}
+
+.super-admin-page .entity-toolbar > span,
+.super-admin-page .faculty-toolbar > span {
+  padding: 5px 11px;
+  border: 1px solid #e8eef7;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Row actions: the same soft pills as the admin request tables. */
+.super-admin-page .record-actions {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+.super-admin-page .record-actions button {
+  min-height: 28px !important;
+  padding: 0 12px !important;
+  border: 1px solid transparent !important;
+  border-radius: 999px !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.super-admin-page .record-actions button.is-edit {
+  background: #eef4ff !important;
+  color: #2d63e9 !important;
+}
+
+.super-admin-page .record-actions button.is-edit:hover {
+  background: #dfeaff !important;
+  color: #2d63e9 !important;
+}
+
+.super-admin-page .record-actions button.is-toggle {
+  background: rgba(245, 158, 11, 0.14) !important;
+  color: #b45309 !important;
+}
+
+.super-admin-page .record-actions button.is-toggle:hover {
+  background: rgba(245, 158, 11, 0.24) !important;
+  color: #b45309 !important;
+}
+
+.super-admin-page .record-actions button.is-delete {
+  background: rgba(239, 68, 68, 0.1) !important;
+  color: #b91c1c !important;
+}
+
+.super-admin-page .record-actions button.is-delete:hover {
+  background: rgba(239, 68, 68, 0.18) !important;
+  color: #b91c1c !important;
+}
+
+/* Faculty management: no inner card padding, same table as the other sections. */
+.super-admin-page .super-panel.faculty-panel {
+  padding: 0 !important;
+}
+
+.super-admin-page .faculty-panel .faculty-toolbar select {
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--surface-border) !important;
+  border-radius: 12px !important;
+  background: #ffffff !important;
+  color: #0f172a;
+  font-size: 12px;
+}
+
+.super-admin-page .faculty-table th,
+.super-admin-page .faculty-table td {
+  padding-left: 0.58rem !important;
+  padding-right: 0.58rem !important;
+}
+
+/* Serial number column: one line, small fixed width. */
+.super-admin-page .super-table th.schedule-index-heading,
+.super-admin-page .super-table td.schedule-index {
+  width: 52px;
+  white-space: nowrap !important;
+}
+
+.super-admin-page .faculty-table td span:not(.super-status-pill) {
+  overflow-wrap: normal;
+  word-break: normal;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* System settings: padded like the Working hours section, calm toggle rows. */
+.super-admin-page .super-panel.settings-panel {
+  padding: 0 !important;
+}
+
+.super-admin-page .settings-panel .super-panel-heading {
+  border-bottom: 1px solid #e8eef7;
+}
+
+.super-admin-page .super-settings-form {
+  gap: 0;
+  padding: 0 !important;
+}
+
+.super-admin-page .super-settings-grid {
+  gap: 18px 22px !important;
+  padding: 22px 26px !important;
+  border-top: 0 !important;
+  border-bottom: 1px solid #eef2f8;
+}
+
+.super-admin-page .super-settings-grid label {
+  gap: 8px !important;
+  color: #64748b !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+.super-admin-page .super-settings-grid input,
+.super-admin-page .super-settings-grid select {
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+}
+
+.super-admin-page .system-toggle-list {
+  gap: 0 !important;
+  padding: 4px 26px 0 !important;
+}
+
+.super-admin-page .system-toggle-list label {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 0 !important;
+  padding: 14px 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid #eef2f8 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #0f172a !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  box-shadow: none !important;
+}
+
+.super-admin-page .system-toggle-list label:last-child {
+  border-bottom: 0 !important;
+}
+
+.super-admin-page .system-toggle-list strong {
+  color: #0f172a;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.super-admin-page .system-toggle-list small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.super-admin-page .super-settings-form > .super-primary-button {
+  justify-self: end;
+  margin: 18px 26px 24px;
+}
+
+@media (max-width: 720px) {
+  .super-admin-page .entity-toolbar,
+  .super-admin-page .faculty-toolbar {
+    padding-inline: 16px !important;
+  }
+
+  .super-admin-page .super-settings-grid,
+  .super-admin-page .system-toggle-list {
+    padding-inline: 16px !important;
+  }
+
+  .super-admin-page .super-settings-form > .super-primary-button {
+    margin: 16px 16px 20px;
+  }
+}
+
+/* Subjects table: fits the panel with no sideways scroll. */
+.super-admin-page .super-table.subject-table th,
+.super-admin-page .super-table.subject-table td {
+  padding: 10px 7px !important;
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+
+.super-admin-page .super-table.subject-table th {
+  white-space: normal;
+  overflow-wrap: normal;
+  line-height: 1.25;
+}
+
+.super-admin-page .super-table.subject-table td {
+  white-space: normal;
+}
+
+.super-admin-page .super-table.subject-table .record-actions {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.super-admin-page .super-table.subject-table .record-actions button {
+  min-height: 26px !important;
+  padding: 0 8px !important;
+}

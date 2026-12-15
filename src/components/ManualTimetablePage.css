@@ -517,3 +517,86 @@
     grid-column: 1 / -1;
   }
 }
+
+/* Draft timetables live in their own card below the manual timetable card. */
+.admin-panel.manual-draft-panel {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Opened draft timetable: shown in its own card below the draft list. */
+.admin-panel.manual-draft-view-panel {
+  overflow: hidden;
+}
+
+.admin-panel.manual-draft-panel .admin-panel-heading {
+  align-items: center;
+  padding: 1.15rem 1.2rem 0.9rem;
+}
+
+.manual-draft-panel .manual-draft-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0 1.2rem 1.2rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  list-style: none;
+}
+
+.manual-draft-panel .manual-draft-empty {
+  margin: 0;
+  padding: 0 1.2rem 1.2rem;
+}
+
+@media (max-width: 720px) {
+  .admin-panel.manual-draft-panel .admin-panel-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
+/* Opened draft: marker in the version bar and a button to close it. */
+.opened-draft-marker {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  padding: 0 10px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 6px;
+  background: #fdf3e2;
+  color: #b45309;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.manual-version-bar .manual-close-draft,
+.manual-draft-view-panel .manual-close-draft {
+  margin-left: auto;
+  border: 1px solid var(--surface-border) !important;
+  border-radius: 8px !important;
+  background: #ffffff !important;
+  color: #334155 !important;
+  min-height: 36px;
+  padding: 0 14px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+}
+
+.manual-version-bar .manual-close-draft:hover,
+.manual-draft-view-panel .manual-close-draft:hover {
+  border-color: rgba(239, 68, 68, 0.4) !important;
+  background: #fef2f2 !important;
+  color: #b91c1c !important;
+}
+
+@media (max-width: 720px) {
+  .manual-version-bar .manual-close-draft,
+  .manual-draft-view-panel .manual-close-draft {
+    margin-left: 0;
+  }
+}

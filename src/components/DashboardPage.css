@@ -3144,7 +3144,7 @@ body .super-admin-page.is-sidebar-collapsed .super-dashboard-content {
 .faculty-workload .faculty-workload-body {
   display: grid;
   grid-column: 1 / -1;
-  grid-template-columns: minmax(0, 1fr) 156px;
+  grid-template-columns: minmax(0, 7fr) minmax(156px, 5fr);
   align-items: stretch;
   gap: 16px;
 }
@@ -3176,7 +3176,7 @@ body .super-admin-page.is-sidebar-collapsed .super-dashboard-content {
 
 @media (max-width: 900px) {
   .faculty-workload .faculty-workload-body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .faculty-workload .faculty-workload-body .faculty-workload-metrics {

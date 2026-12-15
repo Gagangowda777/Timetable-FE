@@ -144,16 +144,16 @@ function FacultyManagementPage() {
       </div>
       {notice && <p className="super-notice faculty-notice" role="status">{notice}</p>}
       <div className="super-table-scroll"><table className="super-table faculty-table">
-        <thead><tr><th>Faculty ID</th><th>Name</th><th>Department</th><th>Designation</th><th>Subjects</th><th>Sections</th><th>Maximum hours</th><th>Status</th><th>Actions</th></tr></thead>
+        <thead><tr><th className="schedule-index-heading">S. No.</th><th>Faculty ID</th><th>Name</th><th>Department</th><th>Designation</th><th>Subjects</th><th>Sections</th><th>Maximum hours</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody>
-          {records.map((record) => <tr key={record.id}>
-            <td><strong>{record.facultyCode}</strong></td><td>{record.name}<span>{record.email}</span></td><td>{record.department}</td><td>{record.designation || 'Not set'}</td>
+          {records.map((record, index) => <tr key={record.id}>
+            <td className="schedule-index">{index + 1}</td><td><strong>{record.facultyCode}</strong></td><td>{record.name}<span>{record.email}</span></td><td>{record.department}</td><td>{record.designation || 'Not set'}</td>
             <td>{record.subjects.length ? record.subjects.join(', ') : 'None assigned'}</td><td>{record.sections.length ? record.sections.join(', ') : 'None assigned'}</td>
             <td>{record.maxTeachingHours} h</td><td><span className={`super-status-pill ${record.status === 'Active' ? 'is-active' : ''}`}>{record.status}</span></td>
-            <td><div className="record-actions"><button type="button" onClick={() => showDetails(record)}>Details</button><button type="button" onClick={() => openEditor(record)}>Edit</button><button type="button" onClick={() => removeFaculty(record)}>Delete</button></div></td>
+            <td><div className="record-actions"><button type="button" className="is-edit" onClick={() => showDetails(record)}>Details</button><button type="button" className="is-edit" onClick={() => openEditor(record)}>Edit</button><button type="button" className="is-delete" onClick={() => removeFaculty(record)}>Delete</button></div></td>
           </tr>)}
-          {!loading && records.length === 0 && <tr><td className="super-no-results" colSpan="9">No matching faculty records.</td></tr>}
-          {loading && <tr><td className="super-no-results" colSpan="9">Loading faculty records...</td></tr>}
+          {!loading && records.length === 0 && <tr><td className="super-no-results" colSpan="10">No matching faculty records.</td></tr>}
+          {loading && <tr><td className="super-no-results" colSpan="10">Loading faculty records...</td></tr>}
         </tbody>
       </table></div>
 

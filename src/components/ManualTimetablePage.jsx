@@ -27,6 +27,7 @@ function ManualTimetablePage({ session }) {
   const [drafts, setDrafts] = useState([])
   const [versions, setVersions] = useState([])
   const [selectedVersionId, setSelectedVersionId] = useState('')
+  const [openedDraft, setOpenedDraft] = useState(null)
   const [comparisonEntries, setComparisonEntries] = useState([])
   const [optionsLoading, setOptionsLoading] = useState(true)
   const [editorOpen, setEditorOpen] = useState(false)
@@ -73,8 +74,26 @@ function ManualTimetablePage({ session }) {
       sectionId: String(draft.sectionId || ''),
     })
     setSelectedVersionId(String(draft.id))
+    setOpenedDraft(draft)
+    setEntries([])
     setValidation(null)
     setNotice(`Opened draft version ${draft.versionNumber}${draft.section ? ` for ${draft.section}` : ''}.`)
+  }
+
+  function closeDraft() {
+    setSelection({
+      academicYearId: '',
+      departmentId: session.role === 'department-admin' ? String(session.departmentId || '') : '',
+      programId: '', batchId: '', semesterId: '', sectionId: '',
+    })
+    setSelectedVersionId('')
+    setOpenedDraft(null)
+    setVersions([])
+    setEntries([])
+    setComparisonEntries([])
+    setValidation(null)
+    setEditorOpen(false)
+    setNotice('')
   }
 
   const hasSelection = hierarchyFields.every((field) => selection[field])
@@ -130,6 +149,7 @@ function ManualTimetablePage({ session }) {
   }, [hasSelection, selectionQuery, comparisonVersion])
 
   function changeSelection(field, value) {
+    setOpenedDraft(null)
     const resetFields = {
       academicYearId: ['programId', 'batchId', 'semesterId', 'sectionId'],
       departmentId: ['programId', 'batchId', 'semesterId', 'sectionId'],
@@ -293,38 +313,21 @@ function ManualTimetablePage({ session }) {
   const formRooms = form?.classType === 'LAB' ? departmentLabs : departmentRooms
 
   return (
+    <>
     <section className="admin-panel manual-timetable-panel">
       <div className="admin-panel-heading manual-timetable-heading">
         <div><p className="admin-kicker">MANUAL TIMETABLE</p><h2>Build a section timetable</h2><p>Choose the academic structure to load its subjects, faculty, rooms, and class periods.</p></div>
-        <div className="manual-timetable-actions">
-          <button className="admin-secondary-button" type="button" disabled={!hasSelection || !selectedVersionId || validating || generating} onClick={validateTimetable}>{validating ? 'Validating...' : 'Validate timetable'}</button>
-          <button className="admin-primary-button" type="button" disabled={!hasSelection || !isDraftVersion || generating || validating} onClick={generateTimetable}>{generating ? 'Generating...' : 'Generate draft'}</button>
-        </div>
-      </div>
-      <section className="manual-draft-list" aria-labelledby="manual-draft-heading">
-        <div className="manual-draft-heading">
-          <h3 id="manual-draft-heading">Draft timetables</h3>
-          <span>{drafts.length} {drafts.length === 1 ? 'draft' : 'drafts'}</span>
-        </div>
-        {drafts.length ? (
-          <ul>
-            {drafts.map((draft) => (
-              <li key={draft.id} className="manual-draft-item">
-                <div className="manual-draft-main">
-                  <strong>{draft.section || 'Section'}</strong>
-                  <p>{[session.role === 'department-admin' ? null : draft.department, draft.academicYear, draft.program, draft.batch, draft.semester].filter(Boolean).join(' · ')}</p>
-                </div>
-                <span className="manual-draft-tag">V{draft.versionNumber} · Draft</span>
-                <span className="manual-draft-meta">{draft.entryCount} {draft.entryCount === 1 ? 'entry' : 'entries'}</span>
-                <span className="manual-draft-meta">{formatStamp(draft.createdAt)}</span>
-                <button className="admin-secondary-button" type="button" onClick={() => openDraft(draft)}>Open</button>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="manual-draft-empty">No draft timetables in your department.</p>
+        {!openedDraft && (
+          <div className="manual-timetable-actions">
+            <button className="admin-secondary-button" type="button" disabled={!hasSelection || !selectedVersionId || validating || generating} onClick={validateTimetable}>{validating ? 'Validating...' : 'Validate timetable'}</button>
+            <button className="admin-primary-button" type="button" disabled={!hasSelection || !isDraftVersion || generating || validating} onClick={generateTimetable}>{generating ? 'Generating...' : 'Generate draft'}</button>
+          </div>
         )}
-      </section>
+      </div>
+      {openedDraft ? (
+        <div className="manual-grid-empty">A draft timetable is open below. Close it to use the manual timetable builder again.</div>
+      ) : (
+        <>
       <div className="manual-selection-grid">
         <label>Academic year<select value={selection.academicYearId} onChange={(event) => changeSelection('academicYearId', event.target.value)} disabled={optionsLoading}>
           <option value="">Select year</option>{options.academicYears.filter((year) => !selectedDepartment || session.role !== 'department-admin' || (selectedDepartment.academicYearIds || []).includes(year.id)).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
@@ -423,7 +426,114 @@ function ManualTimetablePage({ session }) {
           </section>
         </div>
       )}
+        </>
+      )}
     </section>
+    <section className="admin-panel manual-draft-panel" aria-labelledby="manual-draft-heading">
+      <div className="admin-panel-heading">
+        <div><p className="admin-kicker">DRAFT TIMETABLES</p><h2 id="manual-draft-heading">Draft timetables</h2><p>Open a draft to view and edit it below this list.</p></div>
+        <span className={`request-count${drafts.length ? '' : ' is-empty'}`}>{drafts.length} {drafts.length === 1 ? 'draft' : 'drafts'}</span>
+      </div>
+      {drafts.length ? (
+        <ul className="manual-draft-list">
+          {drafts.map((draft) => (
+            <li key={draft.id} className="manual-draft-item">
+              <div className="manual-draft-main">
+                <strong>{draft.section || 'Section'}</strong>
+                <p>{[session.role === 'department-admin' ? null : draft.department, draft.academicYear, draft.program, draft.batch, draft.semester].filter(Boolean).join(' · ')}</p>
+              </div>
+              <span className="manual-draft-tag">V{draft.versionNumber} · Draft</span>
+              <span className="manual-draft-meta">{draft.entryCount} {draft.entryCount === 1 ? 'entry' : 'entries'}</span>
+              <span className="manual-draft-meta">{formatStamp(draft.createdAt)}</span>
+              <button className="admin-secondary-button" type="button" onClick={() => openDraft(draft)}>Open</button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="manual-draft-empty">No draft timetables yet.</p>
+      )}
+    </section>
+    {openedDraft && (
+      <section className="admin-panel manual-draft-view-panel" aria-labelledby="manual-opened-draft-heading">
+        <div className="admin-panel-heading manual-timetable-heading">
+          <div>
+            <p className="admin-kicker">DRAFT TIMETABLE</p>
+            <h2 id="manual-opened-draft-heading">{openedDraft.section || 'Section'} · Version {openedDraft.versionNumber}</h2>
+            <p>{[session.role === 'department-admin' ? null : openedDraft.department, openedDraft.academicYear, openedDraft.program, openedDraft.batch, openedDraft.semester].filter(Boolean).join(' · ')}</p>
+          </div>
+          <div className="manual-timetable-actions">
+            <button className="admin-secondary-button" type="button" disabled={!selectedVersionId || validating || generating} onClick={validateTimetable}>{validating ? 'Validating...' : 'Validate timetable'}</button>
+            <button className="admin-secondary-button manual-close-draft" type="button" onClick={closeDraft}>Close draft</button>
+          </div>
+        </div>
+        {comparisonVersion && <section className="version-comparison-summary">
+          <strong>Changes from Version {comparisonVersion.versionNumber}</strong>
+          {versionChanges.length ? <ul>{versionChanges.map(({ type, entry }, index) => <li key={`${type}-${entry.id}-${index}`}><span>{type}</span>{entry.day} {entry.start}-{entry.end} · {entry.subject} · {entry.faculty} · {entry.room}</li>)}</ul> : <p>No timetable changes from the published version.</p>}
+        </section>}
+        {notice && <p className="admin-notice manual-timetable-notice" role="status">{notice}</p>}
+        {validation && <section className={`manual-validation-summary${validation.valid ? ' is-valid' : ' has-conflicts'}`} role={validation.valid ? 'status' : 'alert'}>
+          <strong>{validation.valid ? 'Timetable is valid' : `${validation.conflicts.length} issue${validation.conflicts.length === 1 ? '' : 's'} need attention`}</strong>
+          {validation.conflicts.length > 0 && <ul>{validation.conflicts.map((item, index) => <li key={`${item.type}-${item.entryId ?? index}`}><span>{item.type.replaceAll('_', ' ')}</span>{item.message}</li>)}</ul>}
+        </section>}
+        {hasSelection && !optionsLoading ? (
+          <div className="manual-grid-scroll"><table className="manual-timetable-grid">
+            <thead><tr><th>Time</th>{workingDays.map((day) => <th key={day}>{day}</th>)}</tr></thead>
+            <tbody>
+              {slotRows.map((row) => <tr key={`${row.start}-${row.end}`}>
+                <th scope="row"><strong>{row.start}</strong><span>{row.end}</span></th>
+                {workingDays.map((day) => {
+                  const slot = activeSlots.find((item) => item.day === day && item.start === row.start && item.end === row.end)
+                  const entry = slot && entries.find((item) => item.day === day && item.start === row.start && item.end === row.end)
+                  return <td key={day} className={!slot ? 'is-empty-time' : slot.type !== 'CLASS' ? `is-${slot.type.toLowerCase()}` : ''}>
+                    {!slot ? null : slot.type !== 'CLASS' ? <span className="manual-break-label">{slot.type}</span> : entry ? (
+                      <article className="manual-entry-card">
+                        <strong>{entry.subject}</strong><span>{entry.code} · {entry.classType}</span>
+                        <small>{entry.faculty} · {entry.room}</small>
+                        {isDraftVersion && <div><button type="button" onClick={() => openEditor(slot, entry)}>Edit / move</button><button type="button" onClick={() => deleteEntry(entry)}>Delete</button></div>}
+                      </article>
+                    ) : isDraftVersion ? <button className="manual-add-entry" type="button" onClick={() => openEditor(slot)}>Add entry</button> : null}
+                  </td>
+                })}
+              </tr>)}
+              {!slotRows.length && <tr><td colSpan={workingDays.length + 1} className="manual-grid-empty">No active class periods are configured for the working days.</td></tr>}
+            </tbody>
+          </table></div>
+        ) : (
+          <div className="manual-grid-empty" role="status">Loading timetable...</div>
+        )}
+        {editorOpen && form && (
+          <div className="admin-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setEditorOpen(false) }}>
+            <section className="admin-modal manual-entry-modal" role="dialog" aria-modal="true" aria-labelledby="manual-entry-title">
+              <div className="admin-modal-heading"><div><p className="admin-kicker">{editing ? 'EDIT TIMETABLE ENTRY' : 'NEW TIMETABLE ENTRY'}</p><h2 id="manual-entry-title">{editing ? 'Edit or move class' : 'Add class to grid'}</h2></div><button className="admin-modal-close" type="button" aria-label="Close dialog" onClick={() => setEditorOpen(false)}>×</button></div>
+              <form className="admin-create-form manual-entry-form" onSubmit={saveEntry}>
+                <label>Subject<select required value={form.subjectId} onChange={(event) => {
+                  const subject = selectedSubjects.find((item) => String(item.id) === event.target.value)
+                  const classType = subject?.requiresLab ? 'LAB' : form.classType
+                  const rooms = classType === 'LAB' ? departmentLabs : departmentRooms
+                  setForm({ ...form, subjectId: event.target.value, classType, roomId: rooms.some((room) => String(room.id) === form.roomId) ? form.roomId : String(rooms[0]?.id || '') })
+                }}>{selectedSubjects.map((item) => <option key={item.id} value={item.id}>{item.code} · {item.name}</option>)}</select></label>
+                <label>Faculty<select required value={form.facultyId} onChange={(event) => setForm({ ...form, facultyId: event.target.value })}>{selectedFaculty.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+                <label>Class type<select value={form.classType} onChange={(event) => {
+                  const classType = event.target.value
+                  const rooms = classType === 'LAB' ? departmentLabs : departmentRooms
+                  setForm({ ...form, classType, roomId: rooms.some((room) => String(room.id) === form.roomId) ? form.roomId : String(rooms[0]?.id || '') })
+                }}><option value="LECTURE">Lecture</option><option value="LAB">Lab</option></select></label>
+                <label>{form.classType === 'LAB' ? 'Laboratory' : 'Room'}<select required value={form.roomId} onChange={(event) => setForm({ ...form, roomId: event.target.value })}>{formRooms.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.code}</option>)}</select></label>
+                <label>Day<select value={form.day} onChange={(event) => {
+                  const nextSlots = activeSlots.filter((slot) => slot.day === event.target.value && slot.type === 'CLASS')
+                  setForm({ ...form, day: event.target.value, timeSlotId: String(nextSlots[0]?.id || '') })
+                }}>{workingDays.map((day) => <option key={day}>{day}</option>)}</select></label>
+                <label>Time slot<select required value={form.timeSlotId} onChange={(event) => setForm({ ...form, timeSlotId: event.target.value })}>{formDaySlots.map((slot) => <option key={slot.id} value={slot.id}>{slot.start}–{slot.end}</option>)}</select></label>
+                {notice && <p className="manual-entry-error" role="alert">{notice}</p>}
+                {conflictDetails.length > 0 && <ul className="manual-conflict-list">{conflictDetails.map((item, index) => <li key={`${item.type}-${item.existingEntryId ?? index}`}><strong>{item.type.replaceAll('_', ' ')}</strong><span>{item.message}</span></li>)}</ul>}
+                <div className="admin-modal-actions"><button className="admin-secondary-button" type="button" onClick={() => setEditorOpen(false)}>Cancel</button><button className="admin-primary-button" type="submit" disabled={saving}>{saving ? 'Saving...' : editing ? 'Save changes' : 'Add entry'}</button></div>
+              </form>
+            </section>
+          </div>
+        )}
+      </section>
+    )}
+    </>
   )
 }
 

@@ -18,6 +18,7 @@ const entityDefinitions = {
   users: {
     title: 'Users',
     singular: 'user',
+    hiddenColumns: ['cohort'],
     fields: [
       { key: 'name', label: 'Full name', placeholder: 'e.g. Jordan Mensah' },
       { key: 'email', label: 'Email address', type: 'email', placeholder: 'name@campus.edu' },
@@ -88,6 +89,7 @@ const entityDefinitions = {
     title: 'Subjects',
     singular: 'subject',
     deletable: true,
+    hiddenColumns: ['name', 'batchId', 'weeklyHours', 'theoryHours', 'practicalHours', 'requiresLab'],
     fields: [
       { key: 'code', label: 'Subject code', placeholder: 'e.g. CSC 220', maxLength: 30 },
       { key: 'name', label: 'Subject name', placeholder: 'e.g. Data Structures', maxLength: 120 },
@@ -159,7 +161,7 @@ function SuperAdminDashboardPage({ session, onSignOut }) {
   const [search, setSearch] = useState('')
   const [modal, setModal] = useState(null)
   const [formValues, setFormValues] = useState({})
-  const [subjectFilters, setSubjectFilters] = useState({ academicYearId: '', departmentId: '', programId: '', batchId: '', semesterId: '', type: '' })
+  const [subjectFilters, setSubjectFilters] = useState({ academicYearId: '', departmentId: '', programId: '', semesterId: '', type: '' })
   const [notice, setNotice] = useState('')
 
   async function refreshOverview() {
@@ -170,12 +172,13 @@ function SuperAdminDashboardPage({ session, onSignOut }) {
 
   useEffect(() => {
     let active = true
-    Promise.all([apiRequest('/system/overview'), apiRequest('/system/settings')])
-      .then(([overview, settings]) => {
+    Promise.all([apiRequest('/system/overview'), apiRequest('/system/settings'), apiRequest('/system/analytics')])
+      .then(([overview, settings, analyticsResult]) => {
         if (!active) return
         setRecords(overview.records)
         setAuditLog(overview.audit)
         setSystemSettings(settings)
+        setAnalytics(analyticsResult)
       })
       .catch((error) => {
         if (active) setNotice(error.message)
@@ -287,7 +290,7 @@ function SuperAdminDashboardPage({ session, onSignOut }) {
       institutionName: formData.get('institutionName'),
       academicYear: formData.get('academicYear'),
       semester: formData.get('semester'),
-      timeZone: formData.get('timeZone'),
+      timeZone: formData.get('timeZone') || systemSettings.timeZone,
       auditRetention: formData.get('auditRetention'),
       conflictDetection: formData.get('conflictDetection') === 'on',
       userRegistration: formData.get('userRegistration') === 'on',
@@ -440,20 +443,18 @@ function SuperAdminDashboardPage({ session, onSignOut }) {
             <div className="recent-audit-list">{auditLog.slice(0, 4).map((event) => <article key={event.id}><span className="audit-timeline-dot" /><div><strong>{event.action}</strong><small>{event.target} · {event.actor}</small></div><time>{event.time}</time></article>)}</div>
           </div>
         </section>
-        <section className="super-quick-links" aria-label="System management shortcuts">
-          {navigationItems.slice(1, 6).map(([id, label], index) => <button key={id} type="button" onClick={() => setActiveView(id)}><span>{String(index + 1).padStart(2, '0')}</span><strong>Manage {label.toLowerCase()}</strong><small>{records[id].length} records</small></button>)}
-        </section>
+        {renderProgramsByDepartment()}
       </>
     )
   }
 
   function renderEntityManager(entity) {
     const definition = entityDefinitions[entity]
+    const tableFields = definition.fields.filter((field) => !(definition.hiddenColumns || []).includes(field.key))
     const filterBatchIds = new Set(records.batches.filter((batch) => batch.status === 'Active'
       && (!subjectFilters.academicYearId || batch.academicYearId === Number(subjectFilters.academicYearId))
       && (!subjectFilters.departmentId || batch.departmentId === Number(subjectFilters.departmentId))
-      && (!subjectFilters.programId || batch.programId === Number(subjectFilters.programId))
-      && (!subjectFilters.batchId || batch.id === Number(subjectFilters.batchId))).map((batch) => batch.id))
+      && (!subjectFilters.programId || batch.programId === Number(subjectFilters.programId))).map((batch) => batch.id))
     const filterSemesters = records.semesters.filter((semester) => semester.status === 'Active' && filterBatchIds.has(semester.batchId))
     const visibleRecords = records[entity]
       .filter((record) => Object.values(record).join(' ').toLowerCase().includes(search.toLowerCase()))
@@ -462,7 +463,6 @@ function SuperAdminDashboardPage({ session, onSignOut }) {
         &&
         (!subjectFilters.departmentId || record.departmentId === Number(subjectFilters.departmentId))
         && (!subjectFilters.programId || record.programId === Number(subjectFilters.programId))
-        && (!subjectFilters.batchId || record.batchId === Number(subjectFilters.batchId))
         && (!subjectFilters.semesterId || record.semesterId === Number(subjectFilters.semesterId))
         && (!subjectFilters.type || record.type === subjectFilters.type)
       ))
@@ -476,17 +476,14 @@ function SuperAdminDashboardPage({ session, onSignOut }) {
         <div className={`entity-toolbar${entity === 'subjects' ? ' subject-toolbar' : ''}`}>
           <label className="entity-search"><span aria-hidden="true">⌕</span><input aria-label={`Search ${definition.title.toLowerCase()}`} type="search" placeholder={`Search ${definition.title.toLowerCase()}`} value={search} onChange={(event) => setSearch(event.target.value)} /></label>
           {entity === 'subjects' && <div className="subject-filters">
-            <select aria-label="Filter subjects by academic year" value={subjectFilters.academicYearId} onChange={(event) => setSubjectFilters((current) => ({ ...current, academicYearId: event.target.value, departmentId: '', programId: '', batchId: '', semesterId: '' }))}>
+            <select aria-label="Filter subjects by academic year" value={subjectFilters.academicYearId} onChange={(event) => setSubjectFilters((current) => ({ ...current, academicYearId: event.target.value, departmentId: '', programId: '', semesterId: '' }))}>
               <option value="">All academic years</option>{records['academic-years'].filter((item) => item.status === 'Active').map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select>
-            <select aria-label="Filter subjects by department" value={subjectFilters.departmentId} onChange={(event) => setSubjectFilters((current) => ({ ...current, departmentId: event.target.value, programId: '', batchId: '', semesterId: '' }))}>
+            <select aria-label="Filter subjects by department" value={subjectFilters.departmentId} onChange={(event) => setSubjectFilters((current) => ({ ...current, departmentId: event.target.value, programId: '', semesterId: '' }))}>
               <option value="">All departments</option>{records.departments.filter((item) => item.status === 'Active' && (!subjectFilters.academicYearId || item.academicYearIds?.includes(Number(subjectFilters.academicYearId)))).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select>
-            <select aria-label="Filter subjects by program" value={subjectFilters.programId} onChange={(event) => setSubjectFilters((current) => ({ ...current, programId: event.target.value, batchId: '', semesterId: '' }))}>
+            <select aria-label="Filter subjects by program" value={subjectFilters.programId} onChange={(event) => setSubjectFilters((current) => ({ ...current, programId: event.target.value, semesterId: '' }))}>
               <option value="">All programs</option>{records.programs.filter((item) => item.status === 'Active' && (!subjectFilters.departmentId || item.departmentId === Number(subjectFilters.departmentId)) && (!subjectFilters.academicYearId || records.departments.some((department) => department.id === item.departmentId && department.academicYearIds?.includes(Number(subjectFilters.academicYearId))))).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-            </select>
-            <select aria-label="Filter subjects by batch" value={subjectFilters.batchId} onChange={(event) => setSubjectFilters((current) => ({ ...current, batchId: event.target.value, semesterId: '' }))}>
-              <option value="">All batches</option>{records.batches.filter((item) => item.status === 'Active' && filterBatchIds.has(item.id)).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select>
             <select aria-label="Filter subjects by semester" value={subjectFilters.semesterId} onChange={(event) => setSubjectFilters((current) => ({ ...current, semesterId: event.target.value }))}>
               <option value="">All semesters</option>{filterSemesters.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
@@ -495,11 +492,11 @@ function SuperAdminDashboardPage({ session, onSignOut }) {
               <option value="">All types</option>{entityDefinitions.subjects.fields.find((field) => field.key === 'type').options.map((type) => <option key={type}>{type}</option>)}
             </select>
           </div>}
-          <span>{visibleRecords.length} of {records[entity].length} records</span>
+          {entity !== 'subjects' && <span>{visibleRecords.length} of {records[entity].length} records</span>}
         </div>
-        <div className="super-table-scroll"><table className="super-table"><thead><tr>{definition.fields.map((field) => <th key={field.key}>{field.label}</th>)}<th>Status</th><th>Actions</th></tr></thead><tbody>
-          {visibleRecords.map((record) => <tr key={record.id}>{definition.fields.map((field) => <td key={field.key}>{field.displayKey ? record[field.displayKey] : Array.isArray(record[field.key]) ? record[field.key].join(', ') : record[field.key]}</td>)}<td><span className={`super-status-pill ${record.status === 'Active' ? 'is-active' : ''}`}>{record.status}</span></td><td><div className="record-actions"><button type="button" onClick={() => openEntityModal(entity, record)}>Edit</button><button type="button" onClick={() => toggleRecordStatus(entity, record)}>{record.status === 'Active' ? 'Deactivate' : 'Activate'}</button>{definition.deletable && <button type="button" onClick={() => deleteRecord(entity, record)}>Delete</button>}</div></td></tr>)}
-          {visibleRecords.length === 0 && <tr><td className="super-no-results" colSpan={definition.fields.length + 2}>No matching records.</td></tr>}
+        <div className="super-table-scroll"><table className={`super-table${entity === 'subjects' ? ' subject-table' : ''}`}><thead><tr><th className="schedule-index-heading">S. No.</th>{tableFields.map((field) => <th key={field.key}>{field.label}</th>)}<th>Status</th><th>Actions</th></tr></thead><tbody>
+          {visibleRecords.map((record, index) => <tr key={record.id}><td className="schedule-index">{index + 1}</td>{tableFields.map((field) => <td key={field.key}>{field.displayKey ? record[field.displayKey] : Array.isArray(record[field.key]) ? record[field.key].join(', ') : record[field.key]}</td>)}<td><span className={`super-status-pill ${record.status === 'Active' ? 'is-active' : ''}`}>{record.status}</span></td><td><div className="record-actions"><button type="button" className="is-edit" onClick={() => openEntityModal(entity, record)}>Edit</button><button type="button" className="is-toggle" onClick={() => toggleRecordStatus(entity, record)}>{record.status === 'Active' ? 'Deactivate' : 'Activate'}</button>{definition.deletable && <button type="button" className="is-delete" onClick={() => deleteRecord(entity, record)}>Delete</button>}</div></td></tr>)}
+          {visibleRecords.length === 0 && <tr><td className="super-no-results" colSpan={tableFields.length + 3}>No matching records.</td></tr>}
         </tbody></table></div>
       </section>
     )
@@ -515,7 +512,6 @@ function SuperAdminDashboardPage({ session, onSignOut }) {
             <label>Institution name<input name="institutionName" defaultValue={systemSettings.institutionName} required /></label>
             <label>Academic year<select name="academicYear" defaultValue={systemSettings.academicYear} required>{records['academic-years'].filter((year) => year.status === 'Active').map((year) => <option key={year.id}>{year.name}</option>)}</select></label>
             <label>Current semester<select name="semester" defaultValue={systemSettings.semester}><option>First semester</option><option>Second semester</option><option>Summer term</option></select></label>
-            <label>System time zone<select name="timeZone" defaultValue={systemSettings.timeZone}><option value="Africa/Lagos">West Africa (Lagos)</option><option value="Europe/London">United Kingdom (London)</option><option value="America/New_York">Eastern Time (New York)</option><option value="UTC">Coordinated Universal Time</option></select></label>
             <label>Audit retention (days)<input name="auditRetention" type="number" min="30" max="3650" defaultValue={systemSettings.auditRetention} required /></label>
           </div>
           <div className="system-toggle-list">
@@ -528,21 +524,31 @@ function SuperAdminDashboardPage({ session, onSignOut }) {
     )
   }
 
+  // ACADEMIC STRUCTURE card, shared by the overview and analytics sections.
+  function renderProgramsByDepartment() {
+    if (!analytics) return null
+    const highestProgramCount = Math.max(1, ...analytics.programsByDepartment.map((item) => item.count))
+    return (
+      <section className="super-panel analytics-panel">
+        <div className="super-panel-heading"><div><p className="super-kicker">ACADEMIC STRUCTURE</p><h2>Programs by department</h2><p>Program counts based on the current system directory.</p></div><span className="analytics-period">CURRENT DIRECTORY</span></div>
+        <div className="analytics-chart" role="img" aria-label="Bar chart of programs by department">{analytics.programsByDepartment.map((item) => <div className="analytics-bar-row" key={item.name}><span>{item.name}</span><div><i style={{ width: `${(item.count / highestProgramCount) * 100}%` }} /></div><strong>{item.count}</strong></div>)}</div>
+      </section>
+    )
+  }
+
   function renderAnalytics() {
     if (!analytics) return <div className="super-panel"><p className="super-panel-heading" role="status">Loading system analytics...</p></div>
-    const highestProgramCount = Math.max(1, ...analytics.programsByDepartment.map((item) => item.count))
-
     return (
       <>
         <section className="super-analytics-metrics"><article><span>USER ACCOUNTS</span><strong>{analytics.users.total}</strong><small>{analytics.users.active} active · {analytics.users.inactive} inactive</small></article><article><span>ACADEMIC UNITS</span><strong>{analytics.departments + analytics.programs}</strong><small>{analytics.departments} departments · {analytics.programs} programs</small></article><article><span>CAMPUS CAPACITY</span><strong>{analytics.rooms.capacity}</strong><small>seats across {analytics.rooms.active} active rooms</small></article><article><span>AUDIT EVENTS</span><strong>{analytics.auditEvents}</strong><small>tracked system actions</small></article></section>
-        <section className="super-panel analytics-panel"><div className="super-panel-heading"><div><p className="super-kicker">ACADEMIC STRUCTURE</p><h2>Programs by department</h2><p>Program counts based on the current system directory.</p></div><span className="analytics-period">CURRENT DIRECTORY</span></div><div className="analytics-chart" role="img" aria-label="Bar chart of programs by department">{analytics.programsByDepartment.map((item) => <div className="analytics-bar-row" key={item.name}><span>{item.name}</span><div><i style={{ width: `${(item.count / highestProgramCount) * 100}%` }} /></div><strong>{item.count}</strong></div>)}</div></section>
+        {renderProgramsByDepartment()}
       </>
     )
   }
 
   function renderAuditLog() {
     return (
-      <section className="super-panel audit-panel"><div className="super-panel-heading"><div><p className="super-kicker">ACCOUNTABILITY</p><h2>System audit log</h2><p>Recent administrative actions recorded for this session.</p></div><span className="audit-count">{auditLog.length} events</span></div><div className="super-table-scroll"><table className="super-table audit-table"><thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody>{auditLog.map((event) => <tr key={event.id}><td>{event.time}</td><td><strong>{event.actor}</strong></td><td>{event.action}</td><td>{event.target}</td><td>{event.details}</td></tr>)}</tbody></table></div></section>
+      <section className="super-panel audit-panel"><div className="super-panel-heading"><div><p className="super-kicker">ACCOUNTABILITY</p><h2>System audit log</h2><p>Recent administrative actions recorded for this session.</p></div><span className="audit-count">{auditLog.length} events</span></div><div className="super-table-scroll"><table className="super-table audit-table"><thead><tr><th className="schedule-index-heading">S. No.</th><th>Time</th><th>Actor</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody>{auditLog.map((event, index) => <tr key={event.id}><td className="schedule-index">{index + 1}</td><td>{event.time}</td><td><strong>{event.actor}</strong></td><td>{event.action}</td><td>{event.target}</td><td>{event.details}</td></tr>)}</tbody></table></div></section>
     )
   }
 
@@ -558,7 +564,7 @@ function SuperAdminDashboardPage({ session, onSignOut }) {
       <header className="dashboard-header">
         <button className="sidebar-toggle" type="button" aria-label="Hide menu" aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(false)}><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></button>
         <a className="dashboard-brand" href="#super-admin-dashboard"><span>Timetable Allocation<br />&amp; Management</span></a>
-        <nav className="super-tabs" aria-label="System administration sections">{navigationItems.map(([id, label]) => <button type="button" key={id} className={activeView === id ? 'is-active' : ''} aria-current={activeView === id ? 'page' : undefined} onClick={() => { setActiveView(id); setSearch(''); setSubjectFilters({ academicYearId: '', departmentId: '', programId: '', batchId: '', semesterId: '', type: '' }); setNotice('') }}>{label}</button>)}</nav>
+        <nav className="super-tabs" aria-label="System administration sections">{navigationItems.map(([id, label]) => <button type="button" key={id} className={activeView === id ? 'is-active' : ''} aria-current={activeView === id ? 'page' : undefined} onClick={() => { setActiveView(id); setSearch(''); setSubjectFilters({ academicYearId: '', departmentId: '', programId: '', semesterId: '', type: '' }); setNotice('') }}>{label}</button>)}</nav>
         <div className="dashboard-account"><div className="account-copy"><span>Super Admin</span><strong>{session.identity}</strong></div><button className="sign-out-button" type="button" onClick={onSignOut}>Sign out</button></div>
       </header>
 

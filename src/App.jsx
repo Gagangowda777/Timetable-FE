@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
+import Lenis from 'lenis'
 import AdminDashboardPage from './components/AdminDashboardPage.jsx'
 import DashboardPage from './components/DashboardPage.jsx'
 import LoginPage from './components/LoginPage.jsx'
@@ -29,6 +30,13 @@ function App() {
   const navigate = useNavigate()
   const [session, setSession] = useState(null)
   const [restoringSession, setRestoringSession] = useState(() => Boolean(getAuthToken()))
+
+  // Smooth page scroll for the whole app. Scroll areas inside a page (tables,
+  // calendars, the sidebar) keep their own native scroll.
+  useEffect(() => {
+    const lenis = new Lenis({ autoRaf: true, lerp: 0.1, allowNestedScroll: true })
+    return () => lenis.destroy()
+  }, [])
 
   useEffect(() => {
     if (!getAuthToken()) return

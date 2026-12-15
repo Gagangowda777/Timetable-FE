@@ -5,6 +5,44 @@ import './AdminDashboardPage.css'
 
 const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
+const statusTints = {
+  Published: ['#1d4ed8', '#e8f0ff'],
+  Approved: ['#047857', '#e7f7ef'],
+  Draft: ['#b45309', '#fdf3e2'],
+  'Awaiting approval': ['#b45309', '#fdf3e2'],
+  'Under review': ['#4338ca', '#eef0ff'],
+  'Returned for changes': ['#b45309', '#fdf3e2'],
+  Rejected: ['#b91c1c', '#fdecec'],
+}
+
+function isoDateKey(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
+
+// All calendar cells for one month, Monday first, with the blank days before
+// and after the month so the grid always has full rows.
+function buildMonthCells(monthStart) {
+  const year = monthStart.getFullYear()
+  const month = monthStart.getMonth()
+  const lead = (new Date(year, month, 1, 12).getDay() + 6) % 7
+  const daysInMonth = new Date(year, month + 1, 0).getDate()
+  const cells = []
+  for (let index = 0; index < lead; index += 1) {
+    cells.push({ date: new Date(year, month, 1 - lead + index, 12), outside: true })
+  }
+  for (let dayNumber = 1; dayNumber <= daysInMonth; dayNumber += 1) {
+    cells.push({ date: new Date(year, month, dayNumber, 12), outside: false })
+  }
+  for (let trailing = 1; cells.length % 7 !== 0; trailing += 1) {
+    cells.push({ date: new Date(year, month + 1, trailing, 12), outside: true })
+  }
+  return cells.map((cell) => ({
+    ...cell,
+    key: isoDateKey(cell.date),
+    dayName: weekdays[(cell.date.getDay() + 6) % 7],
+  }))
+}
+
 function resequenceSlots(slots, day) {
   const daySlots = slots.filter((slot) => slot.day === day)
     .sort((left, right) => left.sequence - right.sequence || left.start.localeCompare(right.start))
@@ -45,6 +83,8 @@ function AdminDashboardPage({ session, onSignOut }) {
   const [departmentId] = useState(session.departmentId)
   const [scheduleFilter, setScheduleFilter] = useState('All departments')
   const [scheduleView, setScheduleView] = useState('board')
+  const [calendarMode, setCalendarMode] = useState('compact')
+  const [scheduleMonthOffset, setScheduleMonthOffset] = useState(0)
   const [scheduleDay, setScheduleDay] = useState('All')
   const [scheduleStatus, setScheduleStatus] = useState('All')
   const [scheduleQuery, setScheduleQuery] = useState('')
@@ -67,6 +107,7 @@ function AdminDashboardPage({ session, onSignOut }) {
   const [resolvingConflictId, setResolvingConflictId] = useState(null)
   const [notice, setNotice] = useState('')
   const [slotDayView, setSlotDayView] = useState('')
+  const [pickedSlotId, setPickedSlotId] = useState(null)
   const [savedCalendar, setSavedCalendar] = useState('')
   const calendarDirty = Boolean(savedCalendar) && calendarFingerprint(workingDays, timeSlots) !== savedCalendar
 
@@ -279,20 +320,24 @@ function AdminDashboardPage({ session, onSignOut }) {
       sequence: current.filter((slot) => slot.day === targetDay).length + 1,
       status: 'Active',
     }])
+    setPickedSlotId(null)
     setSlotDayView(targetDay)
   }
 
-  function moveTimeSlot(id, direction) {
+  // Pick a time-slot card, then place it on another card of the same day.
+  function placeTimeSlot(id, targetId) {
+    if (!id || id === targetId) return
     setTimeSlots((current) => {
-      const slot = current.find((item) => item.id === id)
-      if (!slot) return current
-      const daySlots = current.filter((item) => item.day === slot.day).sort((left, right) => left.sequence - right.sequence)
-      const index = daySlots.findIndex((item) => item.id === id)
-      const nextIndex = index + direction
-      if (nextIndex < 0 || nextIndex >= daySlots.length) return current
-      const slotToMove = daySlots[index]
-      daySlots[index] = daySlots[nextIndex]
-      daySlots[nextIndex] = slotToMove
+      const source = current.find((item) => item.id === id)
+      const target = current.find((item) => item.id === targetId)
+      if (!source || !target || source.day !== target.day) return current
+      const daySlots = current.filter((item) => item.day === source.day)
+        .sort((left, right) => left.sequence - right.sequence)
+      const fromIndex = daySlots.findIndex((item) => item.id === id)
+      const toIndex = daySlots.findIndex((item) => item.id === targetId)
+      if (fromIndex < 0 || toIndex < 0) return current
+      const [moved] = daySlots.splice(fromIndex, 1)
+      daySlots.splice(toIndex, 0, moved)
       const sequences = new Map(daySlots.map((item, slotIndex) => [item.id, slotIndex + 1]))
       return current.map((item) => sequences.has(item.id) ? { ...item, sequence: sequences.get(item.id) } : item)
     })
@@ -352,7 +397,13 @@ function AdminDashboardPage({ session, onSignOut }) {
           {view && (
             <div className="schedule-view-toggle" role="group" aria-label="Timetable view">
               <button type="button" className={scheduleView === 'board' ? 'is-active' : ''} aria-pressed={scheduleView === 'board'} onClick={() => setScheduleView('board')}>Week</button>
-              <button type="button" className={scheduleView === 'list' ? 'is-active' : ''} aria-pressed={scheduleView === 'list'} onClick={() => setScheduleView('list')}>List</button>
+              <button type="button" className={scheduleView === 'month' ? 'is-active' : ''} aria-pressed={scheduleView === 'month'} onClick={() => setScheduleView('month')}>Month</button>
+            </div>
+          )}
+          {view && (
+            <div className="schedule-view-toggle" role="group" aria-label="Calendar detail">
+              <button type="button" className={calendarMode === 'compact' ? 'is-active' : ''} aria-pressed={calendarMode === 'compact'} onClick={() => setCalendarMode('compact')}>Compact view</button>
+              <button type="button" className={calendarMode === 'detailed' ? 'is-active' : ''} aria-pressed={calendarMode === 'detailed'} onClick={() => setCalendarMode('detailed')}>Detailed view</button>
             </div>
           )}
         </div>
@@ -376,6 +427,38 @@ function AdminDashboardPage({ session, onSignOut }) {
     return 'pending'
   }
 
+  function renderCalendarChip(item) {
+    const [color, background] = statusTints[item.status] || ['#475569', '#eef2f7']
+    const detailed = calendarMode === 'detailed'
+    return (
+      <button
+        type="button"
+        className={`event-chip${detailed ? ' is-detailed' : ''}`}
+        key={item.id}
+        style={{ '--event-color': color, '--event-bg': background }}
+        title={`${item.subject} · ${item.start}–${item.end} · ${item.faculty} · ${item.room} · ${item.status}`}
+        onClick={() => setCalendarDetail({ type: 'class', item })}
+      >
+        {detailed ? (
+          <span className="event-detail">
+            <span className="event-detail-top">
+              <strong>{item.subject}</strong>
+              <span className="event-detail-status">{item.status}</span>
+            </span>
+            <span className="event-detail-meta">{item.start}–{item.end} · {item.code}</span>
+            <span className="event-detail-meta">{item.faculty}</span>
+            <span className="event-detail-meta">{item.room}{isAcademicAdmin && item.department ? ` · ${item.department}` : ''}</span>
+          </span>
+        ) : (
+          <>
+            <span className="event-name">{item.start} {item.subject}</span>
+            <span className="event-dot" aria-hidden="true" />
+          </>
+        )}
+      </button>
+    )
+  }
+
   function renderScheduleBoard() {
     if (!filteredSchedules.length) return renderScheduleEmpty(visibleSchedules.length ? 'No classes match the current filters.' : 'No schedules have been created yet.')
     // Same week grid as the student dashboard: a date in each cell and one
@@ -387,17 +470,8 @@ function AdminDashboardPage({ session, onSignOut }) {
       date.setDate(weekStart.getDate() + weekdays.indexOf(day))
       return date.getDate()
     }
-    const statusTints = {
-      Published: ['#1d4ed8', '#e8f0ff'],
-      Approved: ['#047857', '#e7f7ef'],
-      Draft: ['#b45309', '#fdf3e2'],
-      'Awaiting approval': ['#b45309', '#fdf3e2'],
-      'Under review': ['#4338ca', '#eef0ff'],
-      'Returned for changes': ['#b45309', '#fdf3e2'],
-      Rejected: ['#b91c1c', '#fdecec'],
-    }
     return (
-      <div className="admin-calendar" style={{ '--cal-cols': boardDays.length }}>
+      <div className={`admin-calendar${calendarMode === 'detailed' ? ' is-detailed' : ''}`} style={{ '--cal-cols': boardDays.length }}>
         <div className="calendar-scroll">
           <div className="calendar-weekdays" aria-hidden="true">
             {boardDays.map((day) => <span key={day}>{day.slice(0, 3).toUpperCase()}</span>)}
@@ -422,24 +496,77 @@ function AdminDashboardPage({ session, onSignOut }) {
                     </div>
                   </button>
                   <div className="cell-events">
-                    {dayItems.slice(0, 3).map((item) => {
-                      const [color, background] = statusTints[item.status] || ['#475569', '#eef2f7']
-                      return (
-                        <button
-                          type="button"
-                          className="event-chip"
-                          key={item.id}
-                          style={{ '--event-color': color, '--event-bg': background }}
-                          title={`${item.subject} · ${item.start}–${item.end} · ${item.faculty} · ${item.room} · ${item.status}`}
-                          onClick={() => setCalendarDetail({ type: 'class', item })}
-                        >
-                          <span className="event-name">{item.start} {item.subject}</span>
-                          <span className="event-dot" aria-hidden="true" />
-                        </button>
-                      )
-                    })}
-                    {dayItems.length > 3 && <button type="button" className="event-more" onClick={() => setCalendarDetail({ type: 'day', day, items: dayItems })}>+{dayItems.length - 3} more</button>}
+                    {(calendarMode === 'detailed' ? dayItems : dayItems.slice(0, 3)).map(renderCalendarChip)}
+                    {calendarMode === 'compact' && dayItems.length > 3 && <button type="button" className="event-more" onClick={() => setCalendarDetail({ type: 'day', day, items: dayItems })}>+{dayItems.length - 3} more</button>}
                   </div>
+                </section>
+              )
+            })}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // Month view: the timetable repeats every week, so each date shows the
+  // classes of its weekday, like the student and faculty dashboards.
+  function renderScheduleMonth() {
+    if (!filteredSchedules.length) return renderScheduleEmpty(visibleSchedules.length ? 'No classes match the current filters.' : 'No schedules have been created yet.')
+    const today = new Date()
+    const monthStart = new Date(today.getFullYear(), today.getMonth() + scheduleMonthOffset, 1, 12)
+    const cells = buildMonthCells(monthStart)
+    const todayKey = isoDateKey(today)
+    const classesByDay = new Map(weekdays.map((day) => [day, filteredSchedules
+      .filter((item) => item.day === day)
+      .sort((left, right) => left.start.localeCompare(right.start))]))
+    const monthCount = cells.reduce((count, cell) => (
+      cell.outside ? count : count + classesByDay.get(cell.dayName).length
+    ), 0)
+    return (
+      <div className={`admin-calendar${calendarMode === 'detailed' ? ' is-detailed' : ''}`} style={{ '--cal-cols': 7 }}>
+        <div className="admin-month-head">
+          <div className="admin-month-title">
+            <strong>{monthStart.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</strong>
+            <span>{monthCount} {monthCount === 1 ? 'class' : 'classes'} scheduled</span>
+          </div>
+          <div className="admin-month-nav">
+            <button type="button" aria-label="Previous month" onClick={() => setScheduleMonthOffset((offset) => offset - 1)}>&lsaquo;</button>
+            <button type="button" className="admin-month-today" onClick={() => setScheduleMonthOffset(0)}>This month</button>
+            <button type="button" aria-label="Next month" onClick={() => setScheduleMonthOffset((offset) => offset + 1)}>&rsaquo;</button>
+          </div>
+        </div>
+        <div className="calendar-scroll">
+          <div className="calendar-weekdays" aria-hidden="true">
+            {weekdays.map((day) => <span key={day}>{day.slice(0, 3).toUpperCase()}</span>)}
+          </div>
+          <div className="calendar-grid month-grid">
+            {cells.map((cell) => {
+              const items = cell.outside ? [] : classesByDay.get(cell.dayName)
+              const isToday = cell.key === todayKey
+              return (
+                <section
+                  className={`calendar-cell month-cell${cell.outside ? ' is-outside' : ''}${isToday ? ' is-today' : ''}`}
+                  key={cell.key}
+                  aria-label={`${cell.dayName} ${cell.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}`}
+                >
+                  <button
+                    type="button"
+                    className="cell-head"
+                    aria-label={`View all classes on ${cell.dayName}`}
+                    onClick={() => setCalendarDetail({ type: 'day', day: cell.dayName, items })}
+                  >
+                    <span className="cell-date">{cell.date.getDate()}</span>
+                    <div className="cell-tools">
+                      {items.length > 0 && <span className="cell-count">{items.length}</span>}
+                      <span className="cell-add" aria-hidden="true">+</span>
+                    </div>
+                  </button>
+                  {!cell.outside && (
+                    <div className="cell-events">
+                      {(calendarMode === 'detailed' ? items : items.slice(0, 2)).map(renderCalendarChip)}
+                      {calendarMode === 'compact' && items.length > 2 && <button type="button" className="event-more" onClick={() => setCalendarDetail({ type: 'day', day: cell.dayName, items })}>+{items.length - 2} more</button>}
+                    </div>
+                  )}
                 </section>
               )
             })}
@@ -485,8 +612,8 @@ function AdminDashboardPage({ session, onSignOut }) {
                 <td className="schedule-status-cell">
                   <span className={`status-pill status-${item.status.toLowerCase().replaceAll(' ', '-')}`}>{item.status}</span>
                   {item.status === 'Draft' && (
-                    <button className="schedule-review-button" type="button" onClick={() => { setApprovalConflicts([]); setReviewSchedule(item) }}>
-                      Review
+                    <button className="schedule-review-button" type="button" aria-label={`Open draft timetable for ${item.subject}`} title="Open draft timetable" onClick={() => { setApprovalConflicts([]); setReviewSchedule(item) }}>
+                      →
                     </button>
                   )}
                 </td>
@@ -592,31 +719,44 @@ function AdminDashboardPage({ session, onSignOut }) {
         <div className="admin-panel-heading"><div><p className="admin-kicker">SCHEDULE GOVERNANCE</p><h2>{isAcademicAdmin ? 'Timetable review' : 'Department timetable lifecycle'}</h2><p>{isAcademicAdmin ? 'Review submitted timetables, then approve, reject, or return them.' : 'Submit drafts, revise returned timetables, or publish approved timetables.'}</p></div></div>
         {approvalConflicts.length > 0 && <ul className="schedule-conflict-list" role="alert">{approvalConflicts.map((item, index) => <li key={`${item.type}-${item.entryId ?? index}`}><strong>{item.type.replaceAll('_', ' ')}</strong><span>{item.message}</span></li>)}</ul>}
         {approvalItems.length ? (
-          <div className="approval-list">
-            {approvalItems.map((item) => (
-              <article className="approval-row" key={item.id}>
-                <div>
-                  <strong>{item.department}</strong>
-                  <span>{item.subject} · {item.day}, {item.start} · {item.room}</span>
-                  {item.submittedAt && <small>Submitted by {item.submittedBy || 'Administrator'} · {new Date(item.submittedAt).toLocaleString()}</small>}
-                  {item.reviewedAt && <small>Reviewed by {item.reviewedBy || 'Administrator'} · {new Date(item.reviewedAt).toLocaleString()}</small>}
-                  {item.approvedAt && <small>Approved by {item.approvedBy || 'Administrator'} · {new Date(item.approvedAt).toLocaleString()}</small>}
-                  {item.rejectionReason && <small className="approval-review-note">Rejection reason: {item.rejectionReason}</small>}
-                  {item.reviewComments && <small className="approval-review-note">Review comments: {item.reviewComments}</small>}
-                </div>
-                <div className="approval-row-actions">
-                  <span className={`status-pill status-${item.status.toLowerCase().replaceAll(' ', '-')}`}>{item.status}</span>
-                  {isAcademicAdmin && item.status === 'Awaiting approval' && <button className="admin-secondary-button" type="button" onClick={() => requestReviewAction(item, 'Under review')}>Review</button>}
-                  {isAcademicAdmin && item.status === 'Under review' && <>
-                    <button className="admin-primary-button" type="button" onClick={() => requestReviewAction(item, 'Approved')}>Approve</button>
-                    <button className="admin-secondary-button" type="button" onClick={() => requestReviewAction(item, 'Returned for changes')}>Return for changes</button>
-                    <button className="admin-secondary-button" type="button" onClick={() => requestReviewAction(item, 'Rejected')}>Reject</button>
-                  </>}
-                  {!isAcademicAdmin && ['Draft', 'Returned for changes'].includes(item.status) && <button className="admin-primary-button approval-submit-button" type="button" onClick={() => updateScheduleStatus([item.id], 'Awaiting approval')}>Submit</button>}
-                  {!isAcademicAdmin && item.status === 'Approved' && <button className="admin-primary-button" type="button" onClick={() => updateScheduleStatus([item.id], 'Published')}>Publish</button>}
-                </div>
-              </article>
-            ))}
+          <div className="admin-table-scroll">
+            <table className="admin-table approval-table">
+              <thead>
+                <tr><th className="schedule-index-heading">S. No.</th><th>Department</th><th>Class</th><th>Review trail</th><th>Status</th><th>Action</th></tr>
+              </thead>
+              <tbody>
+                {approvalItems.map((item, index) => (
+                  <tr key={item.id}>
+                    <td className="schedule-index">{index + 1}</td>
+                    <td><strong>{item.department}</strong></td>
+                    <td><strong>{item.subject}</strong><span>{item.day}, {item.start} · {item.room}</span></td>
+                    <td>
+                      <div className="approval-trail">
+                        {item.submittedAt && <span>Submitted by {item.submittedBy || 'Administrator'} · {new Date(item.submittedAt).toLocaleString()}</span>}
+                        {item.reviewedAt && <span>Reviewed by {item.reviewedBy || 'Administrator'} · {new Date(item.reviewedAt).toLocaleString()}</span>}
+                        {item.approvedAt && <span>Approved by {item.approvedBy || 'Administrator'} · {new Date(item.approvedAt).toLocaleString()}</span>}
+                        {item.rejectionReason && <span className="approval-review-note">Rejection reason: {item.rejectionReason}</span>}
+                        {item.reviewComments && <span className="approval-review-note">Review comments: {item.reviewComments}</span>}
+                        {!item.submittedAt && !item.reviewedAt && !item.approvedAt && !item.rejectionReason && !item.reviewComments && <span>No review activity yet</span>}
+                      </div>
+                    </td>
+                    <td><span className={`status-pill status-${item.status.toLowerCase().replaceAll(' ', '-')}`}>{item.status}</span></td>
+                    <td>
+                      <div className="approval-action-buttons">
+                        {isAcademicAdmin && item.status === 'Awaiting approval' && <button className="approval-action is-neutral" type="button" onClick={() => requestReviewAction(item, 'Under review')}>Review</button>}
+                        {isAcademicAdmin && item.status === 'Under review' && <>
+                          <button className="approval-action is-positive" type="button" onClick={() => requestReviewAction(item, 'Approved')}>Approve</button>
+                          <button className="approval-action is-neutral" type="button" onClick={() => requestReviewAction(item, 'Returned for changes')}>Return for changes</button>
+                          <button className="approval-action is-danger" type="button" onClick={() => requestReviewAction(item, 'Rejected')}>Reject</button>
+                        </>}
+                        {!isAcademicAdmin && ['Draft', 'Returned for changes'].includes(item.status) && <button className="approval-action is-primary" type="button" onClick={() => updateScheduleStatus([item.id], 'Awaiting approval')}>Submit</button>}
+                        {!isAcademicAdmin && item.status === 'Approved' && <button className="approval-action is-primary" type="button" onClick={() => updateScheduleStatus([item.id], 'Published')}>Publish</button>}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         ) : <div className="admin-empty-state">No timetables are awaiting action.</div>}
       </section>
@@ -627,8 +767,8 @@ function AdminDashboardPage({ session, onSignOut }) {
     return (
       <section className="admin-panel">
         <div className="admin-panel-heading"><div><p className="admin-kicker">FACULTY PLANNING</p><h2>Faculty availability</h2><p>Update availability before assigning teaching sessions.</p></div></div>
-        <div className="admin-table-scroll"><table className="admin-table wide"><colgroup><col style={{ width: '22%' }} /><col style={{ width: '20%' }} /><col style={{ width: '20%' }} /><col style={{ width: '18%' }} /></colgroup><thead><tr><th>Faculty member</th><th>Department</th><th>Available days</th><th>Availability</th></tr></thead><tbody>
-          {visibleFaculty.map((item) => <tr key={item.id}><td><strong>{item.name}</strong></td><td>{item.department}</td><td>{item.days}</td><td><button className={`availability-toggle${item.available ? ' is-available' : ''}`} type="button" aria-pressed={item.available} onClick={() => toggleFacultyAvailability(item.id, item.available)}><i />{item.available ? 'Available' : 'Unavailable'}</button></td></tr>)}
+        <div className="admin-table-scroll"><table className="admin-table wide"><colgroup><col style={{ width: '6%' }} /><col style={{ width: '22%' }} /><col style={{ width: '20%' }} /><col style={{ width: '20%' }} /><col style={{ width: '18%' }} /></colgroup><thead><tr><th className="schedule-index-heading">S. No.</th><th>Faculty member</th><th>Department</th><th>Available days</th><th>Availability</th></tr></thead><tbody>
+          {visibleFaculty.map((item, index) => <tr key={item.id}><td className="schedule-index">{index + 1}</td><td><strong>{item.name}</strong></td><td>{item.department}</td><td>{item.days}</td><td><button className={`availability-toggle${item.available ? ' is-available' : ''}`} type="button" aria-pressed={item.available} onClick={() => toggleFacultyAvailability(item.id, item.available)}><i />{item.available ? 'Available' : 'Unavailable'}</button></td></tr>)}
         </tbody></table></div>
       </section>
     )
@@ -646,14 +786,15 @@ function AdminDashboardPage({ session, onSignOut }) {
         </section>
         <section className="admin-panel workload-panel">
           <div className="admin-panel-heading"><div><p className="admin-kicker">PUBLISHED TIMETABLE</p><h2>Faculty workload</h2><p>Hours and class counts are calculated from published entries only.</p></div></div>
-          <div className="admin-table-scroll"><table className="admin-table workload-table"><thead><tr><th>Faculty member</th><th>Department</th><th>Weekly hours</th><th>Daily hours</th><th>Classes</th><th>Maximum</th><th>Utilization</th><th>Load</th></tr></thead><tbody>
-            {facultyWorkloads.map((item) => <tr key={item.facultyId}>
+          <div className="admin-table-scroll"><table className="admin-table workload-table"><thead><tr><th className="schedule-index-heading">S. No.</th><th>Faculty member</th><th>Department</th><th>Weekly hours</th><th>Daily hours</th><th>Classes</th><th>Maximum</th><th>Utilization</th><th>Load</th></tr></thead><tbody>
+            {facultyWorkloads.map((item, index) => <tr key={item.facultyId}>
+              <td className="schedule-index">{index + 1}</td>
               <td><strong>{item.faculty}</strong><span>{item.email}</span></td><td>{item.department}</td><td>{item.weeklyTeachingHours} h</td>
               <td>{item.dailyTeachingHours.filter((day) => day.hours > 0).map((day) => `${day.day.slice(0, 3)} ${day.hours}`).join(' · ') || 'No classes'}</td>
               <td>{item.numberOfClasses}</td><td>{item.maximumAllowedHours} h</td><td>{item.utilizationPercentage}%</td>
               <td><span className={`status-pill workload-${item.workloadStatus.toLowerCase().replaceAll(' ', '-')}`}>{item.workloadStatus}</span></td>
             </tr>)}
-            {!facultyWorkloads.length && <tr><td className="admin-empty-state" colSpan="8">No active faculty records.</td></tr>}
+            {!facultyWorkloads.length && <tr><td className="admin-empty-state" colSpan="9">No active faculty records.</td></tr>}
           </tbody></table></div>
         </section>
       </>
@@ -666,9 +807,10 @@ function AdminDashboardPage({ session, onSignOut }) {
         <section className="admin-panel">
           <div className="admin-panel-heading"><div><p className="admin-kicker">FACULTY SCHEDULE SUPPORT</p><h2>Timetable change requests</h2><p>Review requested changes to assigned classes and labs.</p></div><span className={`request-count${pendingChangeRequests.length ? '' : ' is-empty'}`}>{pendingChangeRequests.length} pending</span></div>
           {changeRequests.length ? (
-            <div className="admin-table-scroll"><table className="admin-table change-request-table"><thead><tr><th>Faculty member</th><th>Assigned class</th><th>Current time</th><th>Requested change</th><th>Reason</th><th>Status</th><th>Review</th></tr></thead><tbody>
-              {changeRequests.map((item) => (
+            <div className="admin-table-scroll"><table className="admin-table change-request-table"><thead><tr><th className="schedule-index-heading">S. No.</th><th>Faculty member</th><th>Assigned class</th><th>Current time</th><th>Requested change</th><th>Reason</th><th>Status</th><th>Review</th></tr></thead><tbody>
+              {changeRequests.map((item, index) => (
                 <tr key={item.id}>
+                  <td className="schedule-index">{index + 1}</td>
                   <td><strong>{item.facultyName}</strong></td>
                   <td><strong>{item.subject}</strong><span>{item.code}</span></td>
                   <td><strong>{item.day}</strong><span>{item.start}–{item.end}</span></td>
@@ -685,9 +827,10 @@ function AdminDashboardPage({ session, onSignOut }) {
         <section className="admin-panel">
           <div className="admin-panel-heading"><div><p className="admin-kicker">FACULTY LEAVE SUPPORT</p><h2>Faculty leave requests</h2><p>Approve or decline leave requested by your teaching staff.</p></div><span className={`request-count${pendingLeaveRequests.length ? '' : ' is-empty'}`}>{pendingLeaveRequests.length} pending</span></div>
           {leaveRequests.length ? (
-            <div className="admin-table-scroll"><table className="admin-table change-request-table"><thead><tr><th>Faculty member</th><th>Leave type</th><th>Dates</th><th>Reason</th><th>Status</th><th>Review</th></tr></thead><tbody>
-              {leaveRequests.map((item) => (
+            <div className="admin-table-scroll"><table className="admin-table change-request-table"><thead><tr><th className="schedule-index-heading">S. No.</th><th>Faculty member</th><th>Leave type</th><th>Dates</th><th>Reason</th><th>Status</th><th>Review</th></tr></thead><tbody>
+              {leaveRequests.map((item, index) => (
                 <tr key={item.id}>
+                  <td className="schedule-index">{index + 1}</td>
                   <td><strong>{item.facultyName}</strong></td>
                   <td>{item.leaveType}</td>
                   <td><strong>{formatLeaveRange(item.startDate, item.endDate)}</strong>{item.numberOfDays > 0 && <span>{item.numberOfDays === 1 ? '1 day' : `${item.numberOfDays} days`}</span>}</td>
@@ -712,63 +855,48 @@ function AdminDashboardPage({ session, onSignOut }) {
       ? slotDayView
       : (daysWithSlots.includes(todayName) ? todayName : daysWithSlots[0] || workingDays[0] || weekdays[0])
     const daySlots = orderedSlots.filter((slot) => slot.day === activeSlotDay)
-    const classSlots = orderedSlots.filter((slot) => slot.type === 'CLASS')
     function moveSlotToDay(id, day) {
       updateTimeSlot(id, 'day', day)
+      setPickedSlotId(null)
       setSlotDayView(day)
     }
-    const dailySpan = classSlots.length
-      ? `${classSlots.map((slot) => slot.start).sort()[0]}–${classSlots.map((slot) => slot.end).sort().at(-1)}`
-      : 'No class periods'
     return (
       <section className="admin-panel settings-panel">
         <div className="admin-panel-heading">
           <div><p className="admin-kicker">INSTITUTION CALENDAR</p><h2>Working days &amp; time slots</h2><p>Set the days and teaching periods available to every department.</p></div>
-          <div className="settings-summary-chips" aria-label="Calendar summary"><span>{workingDays.length} active days</span><span>{timeSlots.length} time slots</span><span>{dailySpan}</span></div>
         </div>
         <div className="settings-grid">
-          <div className="settings-block settings-block-days">
-            <div className="settings-block-heading"><h3>Working days</h3></div>
-            <p className="settings-hint">Days classes can be scheduled on. Untick a day to hide it from every timetable view.</p>
-            <div className="working-day-options">
-              {weekdays.map((day) => {
-                const isEnabled = workingDays.includes(day)
-                const slotCount = orderedSlots.filter((slot) => slot.day === day).length
-                return (
-                  <label className={`working-day-card${isEnabled ? ' is-on' : ''}`} key={day}>
-                    <input type="checkbox" checked={isEnabled} onChange={() => toggleWorkingDay(day)} />
-                    <span className="working-day-tick" aria-hidden="true">✓</span>
-                    <span className="working-day-name">{day}</span>
-                    <span className="working-day-meta">{slotCount ? `${slotCount} slot${slotCount === 1 ? '' : 's'}` : 'No slots'}</span>
-                  </label>
-                )
-              })}
-            </div>
-          </div>
           <div className="settings-block settings-block-slots">
             <div className="time-slots-heading">
-              <div><h3>Time slots</h3><p className="settings-hint">Choose a day, then edit its periods or reorder them with the arrows.</p></div>
+              <div><h3>Time slots</h3><p className="settings-hint">Use the switch on each day to make it a working day. Pick a day to edit its periods.</p></div>
               <button className="admin-secondary-button" type="button" onClick={() => addTimeSlot(activeSlotDay)}>Add time slot</button>
             </div>
             <div className="slot-day-tabs" role="tablist" aria-label="Days of the week">
               {weekdays.map((day) => {
                 const slotCount = countSlotsFor(day)
                 const isActive = day === activeSlotDay
+                const isWorking = workingDays.includes(day)
                 return (
-                  <button
-                    className={`slot-day-tab${isActive ? ' is-active' : ''}${workingDays.includes(day) ? '' : ' is-off'}`}
-                    type="button"
-                    role="tab"
-                    key={day}
-                    id={`slot-tab-${day}`}
-                    aria-selected={isActive}
-                    aria-controls="slot-day-panel"
-                    aria-label={`${day}, ${slotCount} slot${slotCount === 1 ? '' : 's'}`}
-                    onClick={() => setSlotDayView(day)}
-                  >
-                    <strong>{day.slice(0, 3)}</strong>
-                    <span>{slotCount || '–'}</span>
-                  </button>
+                  <div className={`slot-day-card${isActive ? ' is-active' : ''}${isWorking ? ' is-working' : ' is-off'}`} key={day}>
+                    <button
+                      className="slot-day-tab"
+                      type="button"
+                      role="tab"
+                      id={`slot-tab-${day}`}
+                      aria-selected={isActive}
+                      aria-controls="slot-day-panel"
+                      aria-label={`${day}, ${slotCount} slot${slotCount === 1 ? '' : 's'}`}
+                      onClick={() => { setSlotDayView(day); setPickedSlotId(null) }}
+                    >
+                      <strong>{day.slice(0, 3)}</strong>
+                      <span>{slotCount || '–'}</span>
+                    </button>
+                    <label className="slot-day-switch" title={isWorking ? `${day} is a working day. Click to turn it off.` : `${day} is not a working day. Click to turn it on.`}>
+                      <input type="checkbox" checked={isWorking} onChange={() => toggleWorkingDay(day)} aria-label={`${day} is a working day`} />
+                      <i aria-hidden="true" />
+                      <em>{isWorking ? 'Working' : 'Off'}</em>
+                    </label>
+                  </div>
                 )
               })}
             </div>
@@ -779,17 +907,47 @@ function AdminDashboardPage({ session, onSignOut }) {
                 {!workingDays.includes(activeSlotDay) && <em>Not a working day</em>}
               </header>
               {daySlots.length ? (
-                <div className="slot-card-grid">
-                  {daySlots.map((slot, slotIndex) => (
-                    <article className={`slot-card slot-card--${slot.type.toLowerCase()}${slot.status === 'Inactive' ? ' is-inactive' : ''}`} key={slot.id}>
+                <>
+                <p className={`slot-move-hint${pickedSlotId ? ' is-active' : ''}`}>
+                  {pickedSlotId
+                    ? 'Card picked. Click another card to place it there. Click the picked card again to cancel.'
+                    : 'Click a card to pick it, then click another card to place it. You can also drag the handle.'}
+                </p>
+                <div className={`slot-card-grid${pickedSlotId ? ' is-picking' : ''}`}>
+                  {daySlots.map((slot) => (
+                    <article
+                      className={`slot-card slot-card--${slot.type.toLowerCase()}${slot.status === 'Inactive' ? ' is-inactive' : ''}${pickedSlotId === slot.id ? ' is-picked' : ''}`}
+                      key={slot.id}
+                      onClick={(event) => {
+                        if (event.target.closest('input, select, button, label, option')) return
+                        if (pickedSlotId === slot.id) setPickedSlotId(null)
+                        else if (pickedSlotId) { placeTimeSlot(pickedSlotId, slot.id); setPickedSlotId(null) }
+                        else setPickedSlotId(slot.id)
+                      }}
+                      onDragOver={(event) => { if (pickedSlotId && pickedSlotId !== slot.id) event.preventDefault() }}
+                      onDrop={(event) => {
+                        event.preventDefault()
+                        const draggedId = pickedSlotId || event.dataTransfer.getData('text/plain')
+                        if (draggedId && draggedId !== slot.id) placeTimeSlot(draggedId, slot.id)
+                        setPickedSlotId(null)
+                      }}
+                    >
                       <header className="slot-card-head">
+                        <span
+                          className="slot-card-grip"
+                          draggable
+                          title="Drag to move this card"
+                          aria-hidden="true"
+                          onDragStart={(event) => { setPickedSlotId(slot.id); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', slot.id) }}
+                          onDragEnd={() => setPickedSlotId(null)}
+                        >⠿</span>
                         <span className="slot-card-index" aria-hidden="true">{String(slot.sequence).padStart(2, '0')}</span>
                         <span className="slot-card-time">
                           <input aria-label={`${slot.day} slot ${slot.sequence} start time`} type="time" value={slot.start} onChange={(event) => updateTimeSlot(slot.id, 'start', event.target.value)} />
                           <em aria-hidden="true">–</em>
                           <input aria-label={`${slot.day} slot ${slot.sequence} end time`} type="time" value={slot.end} onChange={(event) => updateTimeSlot(slot.id, 'end', event.target.value)} />
                         </span>
-                        <div className="slot-card-actions"><button type="button" aria-label={`Move ${slot.day} slot ${slot.sequence} up`} title="Move up" disabled={slotIndex === 0} onClick={() => moveTimeSlot(slot.id, -1)}>↑</button><button type="button" aria-label={`Move ${slot.day} slot ${slot.sequence} down`} title="Move down" disabled={slotIndex === daySlots.length - 1} onClick={() => moveTimeSlot(slot.id, 1)}>↓</button><button type="button" aria-label={`Remove ${slot.day} slot ${slot.sequence}`} title="Remove slot" onClick={() => removeTimeSlot(slot.id)}>×</button></div>
+                        <div className="slot-card-actions"><button type="button" aria-label={`Remove ${slot.day} slot ${slot.sequence}`} title="Remove slot" onClick={() => { removeTimeSlot(slot.id); setPickedSlotId(null) }}>×</button></div>
                       </header>
                       <div className="slot-card-meta">
                         <label className="slot-card-field slot-card-type"><span>Type</span><select aria-label={`${slot.day} slot ${slot.sequence} type`} value={slot.type} onChange={(event) => updateTimeSlot(slot.id, 'type', event.target.value)}><option>CLASS</option><option>BREAK</option><option>LUNCH</option></select></label>
@@ -799,6 +957,7 @@ function AdminDashboardPage({ session, onSignOut }) {
                     </article>
                   ))}
                 </div>
+                </>
               ) : (
                 <div className="slot-day-empty">
                   <p>No time slots on {activeSlotDay} yet.</p>
@@ -832,7 +991,7 @@ function AdminDashboardPage({ session, onSignOut }) {
         {notice && <p className="admin-notice" role="status">{notice}</p>}
         {activeView === 'overview' && renderOverview()}
         {activeView === 'manual-timetable' && <ManualTimetablePage session={session} />}
-        {(activeView === 'timetable' || activeView === 'schedules') && <section className="admin-panel"><div className="admin-panel-heading"><div><p className="admin-kicker">{isAcademicAdmin ? 'INSTITUTION-WIDE SCHEDULING' : 'COURSE & RESOURCE ALLOCATION'}</p><h2>{isAcademicAdmin ? 'All department schedules' : `${department} timetable`}</h2><p>{isAcademicAdmin ? 'Review teaching schedules across all departments.' : 'Assign subjects, faculty, and rooms to each teaching slot.'}</p></div><div className="schedule-actions">{isAcademicAdmin && <select aria-label="Filter by department" value={scheduleFilter} onChange={(event) => setScheduleFilter(event.target.value)}><option>All departments</option>{departments.map((item) => <option key={item.id} value={item.name}>{item.name}</option>)}</select>}{!isAcademicAdmin && <button className="admin-primary-button" type="button" onClick={() => setIsCreateOpen(true)}>Create timetable</button>}</div></div>{renderScheduleToolbar({ status: true, view: true })}{scheduleView === 'board' ? renderScheduleBoard() : renderScheduleTable()}</section>}
+        {(activeView === 'timetable' || activeView === 'schedules') && <section className="admin-panel"><div className="admin-panel-heading"><div><p className="admin-kicker">{isAcademicAdmin ? 'INSTITUTION-WIDE SCHEDULING' : 'COURSE & RESOURCE ALLOCATION'}</p><h2>{isAcademicAdmin ? 'All department schedules' : `${department} timetable`}</h2><p>{isAcademicAdmin ? 'Review teaching schedules across all departments.' : 'Assign subjects, faculty, and rooms to each teaching slot.'}</p></div><div className="schedule-actions">{isAcademicAdmin && <select aria-label="Filter by department" value={scheduleFilter} onChange={(event) => setScheduleFilter(event.target.value)}><option>All departments</option>{departments.map((item) => <option key={item.id} value={item.name}>{item.name}</option>)}</select>}{!isAcademicAdmin && <button className="admin-primary-button" type="button" onClick={() => setIsCreateOpen(true)}>Create timetable</button>}</div></div>{renderScheduleToolbar({ status: true, view: true })}{scheduleView === 'month' ? renderScheduleMonth() : renderScheduleBoard()}</section>}
         {activeView === 'faculty' && renderFaculty()}
         {activeView === 'faculty-workload' && renderFacultyWorkload()}
         {activeView === 'change-requests' && renderChangeRequests()}

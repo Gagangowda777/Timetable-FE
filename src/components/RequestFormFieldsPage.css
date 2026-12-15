@@ -1,104 +1,235 @@
 .request-forms-panel {
-  padding-bottom: 1.2rem;
+  padding: 0 0 24px;
 }
 
 .request-forms-loading {
   margin: 0;
-  padding: 2rem 1.2rem;
-  color: var(--text-muted);
+  padding: 2rem 26px;
+  color: #64748b;
   font-size: 0.85rem;
 }
 
-.request-forms-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0 1.2rem 1rem;
+/* Each step is a separate soft band, so the page reads as clear sections. */
+.request-forms-section {
+  margin: 18px 26px 0;
+  padding: 18px;
+  border: 1px solid #e8eef7;
+  border-radius: 14px;
+  background: #f8fafd;
 }
 
-.request-form-switch {
+.request-forms-section-head {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.request-forms-section-head h3 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.request-forms-section-hint {
+  margin: 4px 0 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.request-forms-status,
+.request-forms-count {
+  flex: 0 0 auto;
+  padding: 5px 11px;
+  border: 1px solid #dbe6f5;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.request-forms-status {
+  background: #eff6ff;
+  border-color: #cfe0fb;
+  color: #1d4ed8;
+}
+
+/* Step 1: form chooser cards. */
+.request-form-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .request-form-switch button {
-  display: grid;
-  gap: 0.2rem;
-  padding: 0.7rem 0.95rem;
-  border: 1px solid var(--surface-border);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.85);
-  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border: 1px solid #dfe7f3;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #0f172a;
   text-align: left;
   cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
 
-.request-form-switch button strong {
-  font-size: 0.85rem;
+.request-form-switch button:hover {
+  border-color: #93c5fd;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
 }
 
-.request-form-switch button span {
-  color: var(--text-muted);
-  font-size: 0.7rem;
+.request-form-switch-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.request-form-switch-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.request-form-switch-copy strong {
+  color: #0f172a;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.request-form-switch-copy span {
+  color: #64748b;
+  font-size: 11.5px;
   font-weight: 600;
 }
 
 .request-form-switch button.is-active {
-  border-color: var(--primary);
-  box-shadow: 0 12px 26px rgba(37, 99, 235, 0.16);
+  border-color: #2563eb;
+  background: #eff6ff;
+  box-shadow: inset 0 0 0 1px #2563eb;
 }
 
-.request-forms-status {
-  color: var(--text-muted);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.request-form-switch button.is-active .request-form-switch-icon {
+  background: #2563eb;
+  color: #ffffff;
 }
 
 .request-forms-notice,
 .super-notice.is-error {
-  margin: 0 1.2rem 1rem;
+  margin: 14px 26px 0;
 }
 
+/* Step 2: field cards. */
 .request-field-list {
   display: grid;
-  gap: 0.65rem;
+  gap: 12px;
   margin: 0;
-  padding: 0 1.2rem;
+  padding: 0;
   list-style: none;
 }
 
 .request-field-list > li {
   display: grid;
-  grid-template-columns: 2.2rem minmax(0, 1fr) auto;
-  gap: 0.75rem;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 14px;
   align-items: start;
-  padding: 0.85rem;
-  border: 1px solid var(--surface-border);
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.75);
+  padding: 14px 16px;
+  border: 1px solid #dfe7f3;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.request-field-list > li.is-locked {
+  background: #fffdf8;
 }
 
 .request-field-order {
   display: grid;
   place-items: center;
-  width: 2.2rem;
-  height: 2.2rem;
-  border-radius: 12px;
-  background: var(--bg-mesh);
-  color: var(--text-muted);
-  font-size: 0.75rem;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 12.5px;
   font-weight: 800;
+}
+
+.request-field-list > li.is-locked .request-field-order {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.request-field-main {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.request-field-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.request-field-title {
+  margin-right: 2px;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.request-field-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.request-field-tag.is-type {
+  border: 1px solid #e2e8f0;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.request-field-tag.is-required {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.request-field-tag.is-optional {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.request-field-tag.is-locked {
+  background: #fef3c7;
+  color: #b45309;
 }
 
 .request-field-body {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr) auto;
-  gap: 0.6rem;
+  gap: 10px 12px;
   align-items: end;
 }
 
@@ -106,47 +237,72 @@
    own field labels, so an unscoped rule here would restyle those forms too. */
 .request-forms-panel .request-field-label {
   display: grid;
-  gap: 0.3rem;
-  color: var(--text-muted);
-  font-size: 0.64rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  gap: 5px;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
 }
 
 .request-forms-panel .request-field-label input,
 .request-forms-panel .request-field-label select {
-  min-height: 2.4rem;
-  padding: 0 0.6rem;
-  border: 1px solid var(--surface-border);
-  border-radius: 10px;
-  background: #fff;
-  color: var(--text-main);
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid #d7e0ee;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0f172a;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: normal;
   text-transform: none;
 }
 
+.request-forms-panel .request-field-label input:focus,
+.request-forms-panel .request-field-label select:focus {
+  outline: 2px solid rgba(37, 99, 235, 0.25);
+  outline-offset: 1px;
+  border-color: #2563eb;
+}
+
 .request-forms-panel .request-field-label input:disabled,
 .request-forms-panel .request-field-label select:disabled {
-  background: var(--bg-mesh);
-  color: var(--text-muted);
+  background: #f1f5f9;
+  color: #64748b;
 }
 
 .request-field-required {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  min-height: 2.4rem;
-  color: var(--text-main);
-  font-size: 0.76rem;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid #d7e0ee;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 12px;
   font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
 .request-field-required input {
-  accent-color: var(--primary);
+  margin: 0;
+  accent-color: #2563eb;
+}
+
+.request-field-required:has(input:checked) {
+  border-color: #bfdbfe;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.request-field-required:has(input:disabled) {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 .request-field-span {
@@ -156,29 +312,45 @@
 .request-field-lock {
   grid-column: 1 / -1;
   margin: 0;
-  color: var(--text-muted);
-  font-size: 0.72rem;
+  color: #92400e;
+  font-size: 11.5px;
+  line-height: 1.4;
 }
 
 .request-field-actions {
   display: flex;
-  gap: 0.35rem;
+  gap: 6px;
 }
 
 .request-field-actions button {
   display: grid;
   place-items: center;
-  width: 2.1rem;
-  height: 2.1rem;
-  border: 1px solid var(--surface-border);
-  border-radius: 10px;
-  background: #fff;
-  color: var(--text-main);
+  width: 32px;
+  height: 32px;
+  border: 1px solid #dfe7f3;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 13px;
   cursor: pointer;
 }
 
+.request-field-actions button:hover:not(:disabled) {
+  border-color: #93c5fd;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
 .request-field-actions button.is-remove {
-  color: var(--danger);
+  border-color: #fecaca;
+  background: #fff5f5;
+  color: #b91c1c;
+}
+
+.request-field-actions button.is-remove:hover:not(:disabled) {
+  border-color: #fca5a5;
+  background: #fee2e2;
+  color: #991b1b;
 }
 
 .request-field-actions button:disabled {
@@ -186,41 +358,95 @@
   cursor: not-allowed;
 }
 
-.request-new-field {
-  display: grid;
-  gap: 0.7rem;
-  margin: 1rem 1.2rem;
-  padding: 0.95rem;
-  border: 1px dashed var(--surface-border);
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.6);
+/* Step 3: add a new field. */
+.request-forms-section.request-new-field {
+  border: 1px dashed #bfd4f2;
+  background: #f3f8ff;
 }
 
 .request-new-field-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.4fr) auto;
-  gap: 0.6rem;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.3fr) auto auto;
+  gap: 10px 12px;
   align-items: end;
 }
 
+.request-new-field-row .request-new-choices {
+  grid-column: 1 / -1;
+}
+
+.request-add-button {
+  min-height: 38px;
+  white-space: nowrap;
+}
+
+/* Footer save bar. */
 .request-forms-actions {
   display: flex;
-  justify-content: flex-end;
-  gap: 0.6rem;
-  padding: 1rem 1.2rem 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 18px 26px 0;
+  padding: 14px 18px;
+  border: 1px solid #e8eef7;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.request-forms-save-state {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.request-forms-save-state.is-dirty {
+  color: #b45309;
+  font-weight: 700;
+}
+
+.request-forms-action-buttons {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
 }
 
 @media (max-width: 1080px) {
+  .request-form-switch {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .request-field-body,
   .request-new-field-row {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .request-field-list > li {
-    grid-template-columns: 2.2rem minmax(0, 1fr);
+    grid-template-columns: 36px minmax(0, 1fr);
   }
 
   .request-field-actions {
     grid-column: 2;
+  }
+}
+
+@media (max-width: 720px) {
+  .request-forms-section {
+    margin: 14px 16px 0;
+    padding: 14px;
+  }
+
+  .request-forms-section-head {
+    flex-direction: column;
+  }
+
+  .request-forms-notice,
+  .super-notice.is-error,
+  .request-forms-actions {
+    margin-inline: 16px;
+  }
+
+  .request-forms-actions {
+    padding: 12px 14px;
   }
 }

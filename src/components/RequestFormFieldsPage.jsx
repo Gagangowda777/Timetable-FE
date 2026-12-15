@@ -171,7 +171,15 @@ function RequestFormFieldsPage() {
         <button className="super-secondary-button" type="button" onClick={restoreDefaults} disabled={saving}>Restore defaults</button>
       </div>
 
-      <div className="request-forms-toolbar">
+      <section className="request-forms-section request-forms-choose" aria-label="Choose the form">
+        <div className="request-forms-section-head">
+          <div>
+            <h3>Choose the form</h3>
+          </div>
+          <span className="request-forms-status">
+            {isDirty ? 'Unsaved changes' : `${published.length} fields published`}
+          </span>
+        </div>
         <div className="request-form-switch" role="tablist" aria-label="Faculty request forms">
           {Object.entries(FORM_LABELS).map(([id, [label, description]]) => (
             <button
@@ -182,24 +190,40 @@ function RequestFormFieldsPage() {
               className={activeForm === id ? 'is-active' : ''}
               onClick={() => { setActiveForm(id); setError(''); setNotice('') }}
             >
-              <strong>{label}</strong>
-              <span>{description} · {(drafts[id] || []).length} fields</span>
+              <span className="request-form-switch-icon" aria-hidden="true">{id === 'change' ? '⇄' : '◷'}</span>
+              <span className="request-form-switch-copy">
+                <strong>{label}</strong>
+                <span>{description} · {(drafts[id] || []).length} fields</span>
+              </span>
             </button>
           ))}
         </div>
-        <span className="request-forms-status">
-          {isDirty ? 'Unsaved changes' : `${published.length} fields published`}
-        </span>
-      </div>
+      </section>
 
       {notice && <p className="super-notice request-forms-notice" role="status">{notice}</p>}
       {error && <p className="super-notice is-error" role="alert">{error}</p>}
 
+      <section className="request-forms-section request-forms-fields" aria-label="Form fields">
+        <div className="request-forms-section-head">
+          <div>
+            <h3>Form fields</h3>
+            <p className="request-forms-section-hint">Edit a field, change its order, or remove it. Faculty see the fields in the same order.</p>
+          </div>
+          <span className="request-forms-count">{fields.length} / {MAX_FIELDS} fields</span>
+        </div>
       <ol className="request-field-list">
         {fields.map((field, index) => (
-          <li key={field.id || `draft-${index}`}>
+          <li key={field.id || `draft-${index}`} className={field.locked ? 'is-locked' : ''}>
             <span className="request-field-order" aria-hidden="true">{index + 1}</span>
-            <div className="request-field-body">
+            <div className="request-field-main">
+              <div className="request-field-head">
+                <strong className="request-field-title">Field {index + 1}</strong>
+                <span className="request-field-tag is-type">{TYPE_LABELS[field.type] || field.type}</span>
+                {field.locked
+                  ? <span className="request-field-tag is-locked">System field</span>
+                  : <span className={`request-field-tag ${field.required ? 'is-required' : 'is-optional'}`}>{field.required ? 'Required' : 'Optional'}</span>}
+              </div>
+              <div className="request-field-body">
               <label className="request-field-label">Field label
                 <input
                   value={field.label}
@@ -249,18 +273,25 @@ function RequestFormFieldsPage() {
                 </label>
               )}
               {field.locked && <p className="request-field-lock">The class picker is required — a change request cannot be submitted without it.</p>}
+              </div>
             </div>
             <div className="request-field-actions">
-              <button type="button" aria-label={`Move ${field.label || 'field'} up`} disabled={index === 0} onClick={() => moveField(index, -1)}>↑</button>
-              <button type="button" aria-label={`Move ${field.label || 'field'} down`} disabled={index === fields.length - 1} onClick={() => moveField(index, 1)}>↓</button>
-              <button type="button" className="is-remove" aria-label={`Remove ${field.label || 'field'}`} disabled={Boolean(field.locked)} onClick={() => removeField(index)}>✕</button>
+              <button type="button" title="Move up" aria-label={`Move ${field.label || 'field'} up`} disabled={index === 0} onClick={() => moveField(index, -1)}>↑</button>
+              <button type="button" title="Move down" aria-label={`Move ${field.label || 'field'} down`} disabled={index === fields.length - 1} onClick={() => moveField(index, 1)}>↓</button>
+              <button type="button" title="Remove field" className="is-remove" aria-label={`Remove ${field.label || 'field'}`} disabled={Boolean(field.locked)} onClick={() => removeField(index)}>✕</button>
             </div>
           </li>
         ))}
       </ol>
+      </section>
 
-      <div className="request-new-field">
-        <p className="super-kicker">ADD AN INPUT FIELD</p>
+      <section className="request-forms-section request-new-field" aria-label="Add an input field">
+        <div className="request-forms-section-head">
+          <div>
+            <h3>Add an input field</h3>
+            <p className="request-forms-section-hint">New fields go at the end of the form. Use the arrows after adding to move them.</p>
+          </div>
+        </div>
         <div className="request-new-field-row">
           <label className="request-field-label">Field label
             <input value={newField.label} maxLength={60} placeholder="e.g. Preferred day" onChange={(event) => setNewField({ ...newField, label: event.target.value })} />
@@ -280,7 +311,7 @@ function RequestFormFieldsPage() {
             />
           </label>
           {newField.type === 'select' && (
-            <label className="request-field-label">Choices (comma separated)
+            <label className="request-field-label request-new-choices">Choices (comma separated)
               <input value={newField.options.join(', ')} placeholder="Monday, Tuesday, Friday" onChange={(event) => setNewField({ ...newField, options: parseOptions(event.target.value) })} />
             </label>
           )}
@@ -288,13 +319,16 @@ function RequestFormFieldsPage() {
             <input type="checkbox" checked={newField.required} onChange={(event) => setNewField({ ...newField, required: event.target.checked })} />
             Required
           </label>
-          <button className="super-secondary-button" type="button" onClick={addField}>+ Add field</button>
+          <button className="super-primary-button request-add-button" type="button" onClick={addField}>+ Add field</button>
         </div>
-      </div>
+      </section>
 
       <div className="request-forms-actions">
-        <button className="super-secondary-button" type="button" disabled={!isDirty || saving} onClick={() => { setDrafts(config); setError(''); setNotice('') }}>Discard changes</button>
-        <button className="super-primary-button" type="button" disabled={!isDirty || saving} onClick={save}>{saving ? 'Saving...' : 'Save fields'}</button>
+        <span className={`request-forms-save-state${isDirty ? ' is-dirty' : ''}`}>{isDirty ? 'You have unsaved changes.' : 'All changes are saved.'}</span>
+        <div className="request-forms-action-buttons">
+          <button className="super-secondary-button" type="button" disabled={!isDirty || saving} onClick={() => { setDrafts(config); setError(''); setNotice('') }}>Discard changes</button>
+          <button className="super-primary-button" type="button" disabled={!isDirty || saving} onClick={save}>{saving ? 'Saving...' : 'Save fields'}</button>
+        </div>
       </div>
     </section>
   )

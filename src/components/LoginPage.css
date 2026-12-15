@@ -8,10 +8,7 @@ body:has(.login-page) .bg-orb {
 
 body:has(.login-page) .bg-mesh {
   display: block;
-  background-image:
-    linear-gradient(to right, rgba(203, 213, 225, 0.55) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(203, 213, 225, 0.55) 1px, transparent 1px);
-  background-size: 34px 34px;
+  background-image: none;
   background-color: #eef2fa;
 }
 
